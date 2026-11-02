@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class SP_AI_Assistant_Mailer {
 
 	/**
-	 * Email a saved brief to the studio inbox and record whether it went out.
+	 * Email a saved inquiry to the notify address and record whether it went out.
 	 *
 	 * @param int $post_id Brief ID.
 	 * @return bool
@@ -32,10 +32,11 @@ class SP_AI_Assistant_Mailer {
 		$email   = get_post_meta( $post_id, '_sp_contact_email', true );
 
 		$subject = sprintf(
-			/* translators: 1: brief reference, 2: project. */
-			__( '[Scripts + Pixels] New brief %1$s: %2$s', 'sp-ai-assistant' ),
+			/* translators: 1: site title, 2: inquiry reference, 3: inquiry subject. */
+			__( '[%1$s] New inquiry %2$s: %3$s', 'sp-ai-assistant' ),
+			SP_AI_Assistant_Config::site_name(),
 			$ref,
-			$project ? $project : __( 'Project inquiry', 'sp-ai-assistant' )
+			$project ? $project : __( 'Inquiry', 'sp-ai-assistant' )
 		);
 
 		$headers = array();
@@ -64,7 +65,7 @@ class SP_AI_Assistant_Mailer {
 		$fields = array(
 			__( 'Ref', 'sp-ai-assistant' )          => SP_AI_Assistant_Briefs::ref( $post->ID ),
 			__( 'Topic', 'sp-ai-assistant' )        => $topics[ $topic ] ?? '',
-			__( 'Project', 'sp-ai-assistant' )      => get_post_meta( $post->ID, '_sp_project', true ),
+			__( 'Subject', 'sp-ai-assistant' )      => get_post_meta( $post->ID, '_sp_project', true ),
 			__( 'First name', 'sp-ai-assistant' )   => get_post_meta( $post->ID, '_sp_contact_first_name', true ),
 			__( 'Last name', 'sp-ai-assistant' )    => get_post_meta( $post->ID, '_sp_contact_last_name', true ),
 			__( 'Email', 'sp-ai-assistant' )        => get_post_meta( $post->ID, '_sp_contact_email', true ),

@@ -138,7 +138,7 @@ class SP_AI_Assistant_Briefs {
 	private static function content( $summary, array $messages ) {
 		$lines = array( __( 'Summary', 'sp-ai-assistant' ), '', '' !== $summary ? $summary : '—', '', __( 'Transcript', 'sp-ai-assistant' ), '' );
 		foreach ( $messages as $message ) {
-			$speaker = 'user' === $message['role'] ? __( 'Visitor', 'sp-ai-assistant' ) : __( 'S+P Assistant', 'sp-ai-assistant' );
+			$speaker = 'user' === $message['role'] ? __( 'Visitor', 'sp-ai-assistant' ) : __( 'Assistant', 'sp-ai-assistant' );
 			$lines[] = $speaker . ': ' . $message['text'];
 			$lines[] = '';
 		}
@@ -160,18 +160,13 @@ class SP_AI_Assistant_Briefs {
 	}
 
 	/**
-	 * Topic labels, keyed by the frontend topic key. Must match TOPICS in the theme's schema.js:
-	 * the welcome cards send these labels as the visitor's first message.
+	 * Topic labels, keyed by the frontend topic key. The welcome cards send these labels as the
+	 * visitor's first message.
 	 *
 	 * @return array
 	 */
 	public static function topics() {
-		return array(
-			'development' => __( 'Development project', 'sp-ai-assistant' ),
-			'automation'  => __( 'AI + automation', 'sp-ai-assistant' ),
-			'analytics'   => __( 'Analytics + MarTech', 'sp-ai-assistant' ),
-			'plugin'      => __( 'Plugin support', 'sp-ai-assistant' ),
-		);
+		return SP_AI_Assistant_Config::topics();
 	}
 
 	/**
@@ -182,17 +177,17 @@ class SP_AI_Assistant_Briefs {
 			self::POST_TYPE,
 			array(
 				'labels'              => array(
-					'name'               => __( 'Briefs', 'sp-ai-assistant' ),
-					'singular_name'      => __( 'Brief', 'sp-ai-assistant' ),
-					'menu_name'          => __( 'Briefs', 'sp-ai-assistant' ),
-					'all_items'          => __( 'All Briefs', 'sp-ai-assistant' ),
-					'edit_item'          => __( 'Edit Brief', 'sp-ai-assistant' ),
-					'view_item'          => __( 'View Brief', 'sp-ai-assistant' ),
-					'search_items'       => __( 'Search Briefs', 'sp-ai-assistant' ),
-					'not_found'          => __( 'No briefs yet.', 'sp-ai-assistant' ),
-					'not_found_in_trash' => __( 'No briefs in Trash.', 'sp-ai-assistant' ),
+					'name'               => __( 'Inquiries', 'sp-ai-assistant' ),
+					'singular_name'      => __( 'Inquiry', 'sp-ai-assistant' ),
+					'menu_name'          => __( 'Inquiries', 'sp-ai-assistant' ),
+					'all_items'          => __( 'All Inquiries', 'sp-ai-assistant' ),
+					'edit_item'          => __( 'Edit Inquiry', 'sp-ai-assistant' ),
+					'view_item'          => __( 'View Inquiry', 'sp-ai-assistant' ),
+					'search_items'       => __( 'Search Inquiries', 'sp-ai-assistant' ),
+					'not_found'          => __( 'No inquiries yet.', 'sp-ai-assistant' ),
+					'not_found_in_trash' => __( 'No inquiries in Trash.', 'sp-ai-assistant' ),
 				),
-				'description'         => __( 'Project briefs submitted through the S+P Assistant.', 'sp-ai-assistant' ),
+				'description'         => __( 'Inquiries submitted through the AI Assistant.', 'sp-ai-assistant' ),
 				'public'              => false,
 				'publicly_queryable'  => false,
 				'exclude_from_search' => true,
@@ -258,7 +253,7 @@ class SP_AI_Assistant_Briefs {
 		return array(
 			'cb'            => $columns['cb'] ?? '<input type="checkbox" />',
 			'sp_ref'        => __( 'Ref', 'sp-ai-assistant' ),
-			'title'         => __( 'Project', 'sp-ai-assistant' ),
+			'title'         => __( 'Subject', 'sp-ai-assistant' ),
 			'sp_first_name' => __( 'First name', 'sp-ai-assistant' ),
 			'sp_last_name'  => __( 'Last name', 'sp-ai-assistant' ),
 			'sp_email'      => __( 'Email', 'sp-ai-assistant' ),
@@ -298,7 +293,7 @@ class SP_AI_Assistant_Briefs {
 			case 'sp_topic':
 				$topics = self::topics();
 				$topic  = get_post_meta( $post_id, '_sp_topic', true );
-				echo esc_html( $topics[ $topic ] ?? '—' );
+				echo esc_html( $topics[ $topic ] ?? ( '' !== (string) $topic ? $topic : '—' ) );
 				break;
 
 			case 'sp_status':
@@ -330,25 +325,21 @@ class SP_AI_Assistant_Briefs {
 	}
 
 	/**
-	 * Warn administrators on the Briefs screens when a real provider has no API key.
+	 * Warn administrators on the Briefs and Settings screens when a real provider has no API key.
 	 */
 	public static function config_notice() {
 		if ( SP_AI_Assistant_Config::is_ready() || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || self::POST_TYPE !== $screen->post_type ) {
+		if ( ! $screen || ( self::POST_TYPE !== $screen->post_type && false === strpos( $screen->id, SP_AI_Assistant_Settings::PAGE ) ) ) {
 			return;
 		}
 		printf(
-			'<div class="notice notice-warning"><p>%s</p></div>',
-			esc_html(
-				sprintf(
-					/* translators: %s: provider name. */
-					__( 'S+P Assistant: SP_AI_ASSISTANT_API_KEY is not set for the "%s" provider, so the assistant will report itself unavailable.', 'sp-ai-assistant' ),
-					SP_AI_Assistant_Config::provider()
-				)
-			)
+			'<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
+			esc_html__( 'AI Assistant: Anthropic is selected but no API key is saved, so the assistant reports itself unavailable.', 'sp-ai-assistant' ),
+			esc_url( SP_AI_Assistant_Settings::url() ),
+			esc_html__( 'Add a key in Settings.', 'sp-ai-assistant' )
 		);
 	}
 
@@ -383,7 +374,7 @@ class SP_AI_Assistant_Briefs {
 		);
 		printf(
 			'<div class="notice notice-error"><p>%s %s</p></div>',
-			esc_html__( 'S+P Assistant: the notification email failed for these briefs. Check WP Mail SMTP, then follow up manually:', 'sp-ai-assistant' ),
+			esc_html__( 'AI Assistant: the notification email failed for these inquiries. Check your site\'s email delivery, then follow up manually:', 'sp-ai-assistant' ),
 			wp_kses( implode( ', ', $links ), array( 'a' => array( 'href' => array() ) ) )
 		);
 	}

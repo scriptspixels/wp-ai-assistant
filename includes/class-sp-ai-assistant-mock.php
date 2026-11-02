@@ -89,6 +89,23 @@ class SP_AI_Assistant_Mock {
 	}
 
 	/**
+	 * Script for a topic the site owner added, which has no flow of its own.
+	 *
+	 * @return array
+	 */
+	private static function general_flow() {
+		$name = SP_AI_Assistant_Config::contact_name();
+		return array(
+			'intro' => 'Happy to help.',
+			'steps' => array(
+				array( 'direction', 'What would you like help with?', array() ),
+				array( 'contact', 'Who should ' . $name . ' reply to? Your name and email work best.', array() ),
+				array( 'summary', 'Anything else ' . $name . ' should know?', array( 'Skip' ) ),
+			),
+		);
+	}
+
+	/**
 	 * Questions about Scripts + Pixels the mock can answer at any point: [ pattern, answer ].
 	 *
 	 * @return array
@@ -122,6 +139,7 @@ class SP_AI_Assistant_Mock {
 		// No topic yet: try to infer it, or answer and offer the topics.
 		if ( ! $topic ) {
 			$topic = self::detect_topic( $text );
+			$topic = $topic && isset( $topics[ $topic ] ) ? $topic : null;
 			if ( ! $topic ) {
 				return array(
 					'messages'     => array( $faq ? $faq : 'Happy to help. Which of these is closest to what you need?' ),
@@ -129,17 +147,18 @@ class SP_AI_Assistant_Mock {
 					'step'         => null,
 				);
 			}
-			$first = $flows[ $topic ]['steps'][0];
+			$flow  = $flows[ $topic ] ?? self::general_flow();
+			$first = $flow['steps'][0];
 			return array(
 				'topic'        => $topic,
 				'briefPatch'   => array( 'project' => $topics[ $topic ] ),
-				'messages'     => array_merge( $faq ? array( $faq ) : array(), array( $flows[ $topic ]['intro'] . ' ' . $first[1] ) ),
+				'messages'     => array_merge( $faq ? array( $faq ) : array(), array( $flow['intro'] . ' ' . $first[1] ) ),
 				'quickReplies' => $first[2],
 				'step'         => $first[0],
 			);
 		}
 
-		$flow  = $flows[ $topic ];
+		$flow  = $flows[ $topic ] ?? self::general_flow();
 		$brief = $state['brief'];
 
 		// Stopping ends the chat on the review screen. That is the only way to send a brief or an inquiry.

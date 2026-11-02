@@ -1,0 +1,1668 @@
+/**
+ * S+P Assistant — full-screen overlay + homepage contact entry.
+ * Values from the Figma file "Website UI/UX | S+P". Plain CSS (no Tailwind rebuild).
+ */
+
+@font-face {
+	font-family: 'Noto Sans Display';
+	src: url('../../fonts/noto-sans-display/noto-sans-display-variable.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	--spa-bg: #0d122a;
+	--spa-panel: #040922;
+	--spa-card: #1c2139;
+	--spa-card-border: rgba(47, 56, 74, 0.55);
+	--spa-bubble: #252b45;
+	--spa-dl: #141a33;
+	--spa-text: #fff;
+	--spa-text-70: rgba(255, 255, 255, 0.7);
+	--spa-muted: #9c9ea4;
+	--spa-accent: #becaff;
+	--spa-glow: rgba(112, 143, 255, 0.3);
+	--spa-display: 'Noto Sans Display', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+	--spa-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+	--spa-mono: 'Inconsolata', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--spa-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Registered so tone changes interpolate (outline + glow cross-fade) and the busy glow can
+ * fade in/out around its pulse. Unsupported browsers just switch instantly. */
+@property --spa-tone { syntax: "<color>"; inherits: true; initial-value: #becaff; }
+@property --spa-tone-glow { syntax: "<color>"; inherits: true; initial-value: rgba(112, 143, 255, 0.3); }
+@property --spa-mglow { syntax: "<color>"; inherits: true; initial-value: rgba(58, 101, 255, 0.38); }
+@property --spa-busy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --spa-pulse { syntax: "<number>"; inherits: false; initial-value: 0.55; }
+@property --sp-orbit { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --sp-halo { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+.spa-open,
+.spa-open body {
+	overflow: hidden;
+}
+
+.spa-root .spa *,
+.spa-root .spa *::before,
+.spa-root .spa *::after {
+	box-sizing: border-box;
+}
+
+.spa__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+ * Overlay + desktop layout
+ * ------------------------------------------------------------------------- */
+.spa {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	background: var(--spa-bg);
+	color: var(--spa-text);
+	font-family: var(--spa-sans);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	animation: spa-fade-in 240ms var(--spa-ease);
+}
+
+.spa[hidden] {
+	display: none;
+}
+
+/* Resets beat the theme's element styles but never the component classes below (same specificity, earlier). */
+.spa :where(p, h2, h3, dl, dd, ol) {
+	margin: 0;
+	background: none;
+	color: inherit;
+	font-family: inherit;
+}
+
+.spa :where(button) {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+.spa button:focus-visible,
+.spa a:focus-visible,
+.spa textarea:focus-visible,
+.spa [tabindex="-1"]:focus-visible {
+	outline: 2px solid var(--spa-accent);
+	outline-offset: 2px;
+}
+
+.spa [tabindex="-1"]:focus {
+	outline: none;
+}
+
+.spa__scroll {
+	height: 100%;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.spa__layout {
+	display: flex;
+	align-items: flex-start;
+	gap: 202px;
+	max-width: calc(1182px + 48px);
+	min-height: 100%;
+	margin: 0 auto;
+	/* Top space above the title. The panel height uses the same value. */
+	--spa-pad: 2rem;
+	padding: var(--spa-pad) 24px 32px;
+}
+
+.spa__back {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	width: 130px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-family: var(--spa-mono) !important;
+	font-weight: 700;
+	font-size: 16px;
+	line-height: 16px;
+	letter-spacing: 1.2px;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: rgba(255, 255, 255, 0.6) !important;
+	transition: color 200ms var(--spa-ease);
+}
+
+.spa__back:hover {
+	color: #fff !important;
+}
+
+.spa__main {
+	display: flex;
+	flex-direction: column;
+	gap: 40px;
+	width: 580px;
+	max-width: 100%;
+}
+
+.spa__intro {
+	display: flex;
+	flex-direction: column;
+	gap: 40px;
+}
+
+.spa__title {
+	font-family: var(--spa-sans);
+	font-weight: 400;
+	font-size: 32px;
+	line-height: 48px;
+	color: #fff;
+}
+
+.spa__desc {
+	font-family: var(--spa-display) !important;
+	font-size: 20px;
+	line-height: 32px;
+	color: var(--spa-text-70) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Panel
+ * ------------------------------------------------------------------------- */
+.spa__panel {
+	--spa-tone: var(--spa-accent);
+	--spa-tone-glow: var(--spa-glow);
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	/* 728px as designed; title + intro above it take 192px. */
+	--spa-room: calc(100dvh - var(--spa-pad, 170px) - var(--spa-intro, 192px) - 32px);
+	height: clamp(540px, var(--spa-room), 728px);
+	background: var(--spa-panel);
+	/* Stroke drawn outside the 580px frame without shifting the content, as in Figma. */
+	outline: 2px solid var(--spa-tone);
+	outline-offset: 0;
+	border-radius: 12px;
+	filter: drop-shadow(0 0 40.45px var(--spa-tone-glow));
+	transition:
+		--spa-tone 700ms var(--spa-ease),
+		--spa-tone-glow 700ms var(--spa-ease),
+		--spa-mglow 700ms var(--spa-ease),
+		--spa-busy 500ms var(--spa-ease);
+}
+
+/* Thinking / sending: a stronger glow that breathes until the reply arrives, fading in and out
+ * around the pulse. Opening (data-greet), sent (green), failed (red) and unavailable (yellow)
+ * pulse twice, then settle. */
+.spa__panel[data-greet],
+.spa__panel[data-busy],
+.spa__panel[data-tone="success"],
+.spa__panel[data-tone="error"],
+.spa__panel[data-tone="warning"] {
+	--spa-busy: 1;
+}
+
+.spa__panel::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	box-shadow:
+		0 0 8px 1px color-mix(in srgb, var(--spa-tone) 55%, transparent),
+		0 0 18px 3px var(--spa-tone-glow),
+		0 0 32px 5px var(--spa-tone-glow);
+	opacity: calc(var(--spa-busy) * var(--spa-pulse));
+}
+
+.spa__panel[data-greet]::before,
+.spa__panel[data-tone="success"]::before,
+.spa__panel[data-tone="error"]::before,
+.spa__panel[data-tone="warning"]::before {
+	animation: spa-glow-pulse-twice 3s ease-in-out forwards;
+}
+
+.spa__panel[data-busy]::before {
+	animation: spa-glow-pulse 1.5s ease-in-out infinite;
+}
+
+/* Welcome + conversation grow downward with their content as in the designs (recorder +6px,
+ * chat frames 757/784px); the message area stops growing at 460px and scrolls. */
+.spa__panel[data-view="welcome"],
+.spa__panel[data-view="chat"] {
+	height: auto;
+	min-height: clamp(540px, var(--spa-room), 728px);
+	max-height: max(540px, var(--spa-room));
+}
+
+.spa__panel[data-view="chat"] .spa__body {
+	max-height: 460px;
+}
+
+/* Welcome content area is 401px as designed (shrinks only on short windows). */
+.spa__panel[data-view="welcome"] .spa__body {
+	flex: 0 1 401.2px;
+}
+
+/* Shorter laptop windows (not in the designs): tighter spacing so the whole panel,
+ * including the message box, stays on screen. The 1260px-tall design is untouched. */
+@media (min-width: 768px) and (max-height: 960px) {
+	.spa__layout {
+		--spa-intro: 160px;
+	}
+
+	.spa__main,
+	.spa__intro {
+		gap: 24px;
+	}
+
+	.spa__panel[data-view="welcome"] .spa__body {
+		padding-top: 24px;
+		padding-bottom: 16px;
+	}
+}
+
+/* Chat area wrapper: only a layout box on phones (glow), transparent to the desktop layout. */
+.spa__stage {
+	display: contents;
+}
+
+.spa__panel[data-tone="success"] { --spa-tone: #c2ffe2; --spa-tone-glow: rgba(63, 214, 143, 0.3); }
+.spa__panel[data-tone="error"] { --spa-tone: #ff9393; --spa-tone-glow: rgba(255, 40, 40, 0.3); }
+.spa__panel[data-tone="warning"] { --spa-tone: #ffd3a2; --spa-tone-glow: rgba(255, 211, 162, 0.3); }
+
+.spa__head {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 32px;
+}
+
+.spa__brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.spa__brand-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48.6px;
+	height: 48.6px;
+	border-radius: 8px;
+	background: var(--spa-panel);
+}
+
+.spa__panel[data-view="welcome"] .spa__brand-icon {
+	background: var(--spa-bg);
+}
+
+.spa__brand-icon img {
+	width: 55px;
+	height: 55px;
+	max-width: none;
+}
+
+.spa__brand-text {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.spa__brand-name {
+	font-family: var(--spa-display);
+	font-weight: 500;
+	font-size: 20px;
+	line-height: 24px;
+	color: #fafafa;
+}
+
+.spa__brand-sub {
+	font-family: var(--spa-display);
+	font-weight: 600;
+	font-size: 12.5px;
+	line-height: 17px;
+	letter-spacing: 1.6px;
+	text-transform: uppercase;
+	color: var(--spa-text-70);
+}
+
+.spa__head-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.spa__panel[data-view="welcome"] .spa__head-actions {
+	gap: 7px;
+}
+
+.spa__icon-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: 0.8px solid transparent;
+	border-radius: 9px;
+	background: none;
+	transition: background-color 200ms var(--spa-ease), border-color 200ms var(--spa-ease);
+}
+
+.spa__icon-btn:hover {
+	background: rgba(255, 255, 255, 0.06);
+	border-color: rgba(255, 255, 255, 0.12);
+}
+
+.spa__rule {
+	flex: none;
+	width: calc(100% - 64px);
+	height: 0;
+	margin: 0 auto;
+	border: 0;
+	border-top: 1px solid rgba(255, 255, 255, 0.12);
+	margin-bottom: -1px;
+}
+
+/* Body (welcome / conversation / review / status) */
+.spa__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 48px 32px 32px;
+}
+
+/* Scroll controls as designed: 24px track at the panel edge, 8px handle, arrow buttons. */
+@media (min-width: 768px) {
+	.spa__body {
+		padding-right: 8px;
+		scrollbar-gutter: stable;
+	}
+
+	.spa__body::-webkit-scrollbar { width: 24px; }
+	.spa__body::-webkit-scrollbar-track { background: transparent; }
+	.spa__body::-webkit-scrollbar-thumb {
+		border: solid transparent;
+		border-width: 0 8px;
+		border-radius: 6px;
+		background: var(--spa-card) padding-box;
+	}
+	.spa__body::-webkit-scrollbar-button:single-button {
+		display: block;
+		width: 24px;
+		height: 24px;
+		background: center / 24px no-repeat;
+	}
+	.spa__body::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url('icons/scroll-up.svg'); }
+	.spa__body::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url('icons/scroll-down.svg'); }
+
+	@supports not selector(::-webkit-scrollbar) {
+		.spa__body {
+			padding-right: 32px;
+			scrollbar-width: thin;
+			scrollbar-color: var(--spa-card) transparent;
+		}
+	}
+}
+
+.spa__h3 {
+	font-family: var(--spa-display) !important;
+	font-weight: 500;
+	font-size: 24px;
+	line-height: 32px;
+	color: #fff;
+}
+
+/* Welcome */
+.spa__welcome {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.spa__topics {
+	display: grid;
+	align-items: start;
+	max-width: 514px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.spa__topic {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 12px;
+	padding: 20px;
+	border: 0.8px solid var(--spa-card-border);
+	border-radius: 8px;
+	background: var(--spa-card);
+	text-align: left;
+	transition: border-color 200ms var(--spa-ease), background-color 200ms var(--spa-ease), transform 200ms var(--spa-ease);
+}
+
+.spa__topic:hover {
+	border-color: rgba(190, 202, 255, 0.55);
+	background: #222844;
+}
+
+.spa__topic:active {
+	transform: scale(0.98);
+}
+
+/* As designed, the analytics icon is 20px (the others 24px), so that card is 97.6px tall. */
+.spa__topic[data-topic="analytics"] > img {
+	width: 20px;
+	height: 20px;
+}
+
+.spa__topic > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-family: var(--spa-display);
+	font-weight: 500;
+	font-size: 16px;
+	line-height: 24px;
+	color: #fafafa;
+}
+
+.spa__topic > span img {
+	transition: transform 200ms var(--spa-ease);
+}
+
+.spa__topic:hover > span img {
+	transform: translateX(3px);
+}
+
+/* Conversation */
+.spa__log {
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.spa__msg {
+	margin: 0;
+	animation: spa-rise 320ms var(--spa-ease) both;
+}
+
+.spa__msg p {
+	font-family: var(--spa-sans);
+	font-size: 17px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: #fff;
+}
+
+.spa__msg--user {
+	align-self: flex-end;
+	max-width: 85%;
+	padding: 8px 16px;
+	border-radius: 8px;
+	background: var(--spa-bubble);
+}
+
+.spa__msg--user p {
+	line-height: 28px;
+}
+
+.spa__msg--assistant {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.spa__msg--assistant img {
+	flex: none;
+	margin-top: 3px;
+}
+
+.spa__msg--assistant p {
+	line-height: 30px;
+}
+
+.spa__thinking {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-family: var(--spa-sans);
+	font-size: 14px;
+	line-height: 30px;
+	color: rgba(255, 255, 255, 0.5);
+	animation: spa-rise 320ms var(--spa-ease) both;
+}
+
+.spa__thinking img {
+	animation: spa-pulse 1.4s ease-in-out infinite;
+}
+
+.spa__thinking span {
+	background: linear-gradient(90deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0.5) 100%);
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: spa-shimmer 1.8s linear infinite;
+}
+
+/* Composer */
+.spa__composer {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px 32px;
+}
+
+.spa__composer[hidden] {
+	display: none;
+}
+
+.spa__replies {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+}
+
+.spa__replies[hidden] {
+	display: none;
+}
+
+.spa__chip {
+	padding: 8px 12px;
+	border: 1.2px solid rgba(255, 255, 255, 0.32);
+	border-radius: 6px;
+	background: transparent;
+	font-family: var(--spa-sans);
+	font-weight: 500;
+	font-size: 14px;
+	line-height: normal;
+	white-space: nowrap;
+	color: rgba(255, 255, 255, 0.8) !important;
+	animation: spa-rise 260ms var(--spa-ease) both;
+	transition: border-color 200ms var(--spa-ease), background-color 200ms var(--spa-ease), color 200ms var(--spa-ease);
+}
+
+.spa__chip:hover {
+	border-color: rgba(255, 255, 255, 0.7);
+	background: rgba(255, 255, 255, 0.06);
+	color: #fff !important;
+}
+
+.spa__chip--accent {
+	border-color: var(--spa-accent);
+	color: #fff !important;
+}
+
+.spa__input {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	max-height: 157.6px;
+	padding: 8px 8px 8px 16px;
+	border: 1.5px solid transparent;
+	border-radius: 8px;
+	background: var(--spa-card);
+	transition: border-color 200ms var(--spa-ease), box-shadow 200ms var(--spa-ease);
+}
+
+.spa__input[hidden] {
+	display: none;
+}
+
+.spa__input:focus-within {
+	border-color: #fff;
+	box-shadow: 0 0 4px #fff;
+}
+
+.spa__textarea {
+	flex: 1;
+	min-width: 0;
+	height: 40px;
+	max-height: 134px;
+	padding: 9px 0;
+	border: 0;
+	outline: none !important;
+	background: transparent !important;
+	resize: none;
+	font-family: var(--spa-sans);
+	font-size: 16px;
+	line-height: 22.5px;
+	color: #fff;
+}
+
+.spa__textarea::placeholder {
+	color: rgba(255, 255, 255, 0.5);
+	opacity: 1;
+}
+
+.spa__input-actions {
+	display: flex;
+	gap: 12px;
+}
+
+.spa__mic,
+.spa__send {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	transition: opacity 200ms var(--spa-ease), background-color 200ms var(--spa-ease), transform 150ms var(--spa-ease);
+}
+
+.spa__mic[hidden] {
+	display: none;
+}
+
+.spa__mic { background: #191d31; }
+.spa__mic:hover { background: #262b45; }
+.spa__send { background: #f3f5ff; }
+.spa__send:active:not(:disabled) { transform: scale(0.94); }
+.spa__send:disabled { opacity: 0.5; cursor: default; }
+
+/* Idle vs active composer, as in the designs: on desktop the mic and the bright send button
+ * appear while typing; on phones the mic is always there and send dims only while busy. */
+@media (min-width: 768px) {
+	.spa__input,
+	.spa__recorder { max-width: 514px; }
+	.spa__input:not(:focus-within) .spa__mic { display: none; }
+	.spa__input:focus-within .spa__send:disabled { opacity: 1; }
+}
+
+@media (max-width: 767px) {
+	.spa__send:disabled { opacity: 1; }
+	.spa__input.is-busy .spa__send { opacity: 0.5; }
+}
+
+/* Recording */
+.spa__recorder {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px 8px 16px;
+	border: 1.5px solid #fff;
+	border-radius: 8px;
+	box-shadow: 0 0 4px #fff;
+	background: var(--spa-card);
+}
+
+.spa__recorder[hidden] {
+	display: none;
+}
+
+.spa__rec-cancel {
+	flex: none;
+	display: flex;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.spa__rec-btn,
+.spa .spa__rec-send {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+}
+
+.spa__rec-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.spa .spa__rec-send { background: #f3f5ff; }
+
+.spa__wave {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	min-width: 0;
+	height: 46px;
+	overflow: hidden;
+}
+
+.spa__wave i {
+	flex: none;
+	width: 4px;
+	height: 36px;
+	border-radius: 2px;
+	background: rgba(255, 255, 255, 0.58);
+	transform: scaleY(0.1);
+	transition: transform 90ms linear;
+}
+
+.is-transcribing .spa__wave i {
+	animation: spa-pulse 1s ease-in-out infinite;
+}
+
+.spa__notice {
+	margin: 0;
+	font-size: 13px;
+	line-height: 18px;
+	color: #ffcf93 !important;
+}
+
+/* Footer */
+.spa__foot {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 20px 32px;
+	font-family: var(--spa-sans);
+	font-size: 14px;
+	line-height: 20px;
+	color: #a0a5ae;
+}
+
+.spa__link {
+	padding: 0 0 2px;
+	border: 0;
+	border-bottom: 0.8px solid #fafafa;
+	background: none;
+	font-family: var(--spa-display) !important;
+	font-weight: 500;
+	font-size: 14px;
+	line-height: 20px;
+	color: #fafafa !important;
+}
+
+.spa__link:hover {
+	border-bottom-color: transparent;
+}
+
+.spa__panel[data-view="review"] .spa__foot {
+	display: none;
+}
+
+/* Confirm and Continue stay at the bottom of the card while the brief scrolls. */
+.spa__dock {
+	flex: none;
+	padding: 8px 32px 28px;
+}
+
+.spa__dock[hidden] {
+	display: none;
+}
+
+.spa__dock .spa__actions {
+	margin-top: 0;
+}
+
+/* Desktop review needs a real box so the scroll hint can sit on the window. */
+.spa__panel[data-view="review"] .spa__stage {
+	position: relative;
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.spa__more {
+	display: none;
+}
+
+.spa__panel[data-view="review"] .spa__more:not([hidden]) {
+	position: absolute;
+	z-index: 3;
+	left: 50%;
+	bottom: 10px;
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgb(4 9 34 / 0.9);
+	color: #fff;
+	transform: translateX(-50%);
+	cursor: pointer;
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+	animation: spa-more-bob 1.6s ease-in-out infinite;
+}
+
+.spa__more-icon {
+	display: flex;
+	transform: rotate(90deg);
+}
+
+@keyframes spa-more-bob {
+	0%, 100% { transform: translateX(-50%) translateY(0); }
+	50% { transform: translateX(-50%) translateY(4px); }
+}
+
+/* Review */
+.spa__review {
+	display: flex;
+	flex-direction: column;
+	margin-top: -20px; /* starts 28px below the rule, as designed */
+}
+
+.spa__eyebrow {
+	font-family: var(--spa-mono) !important;
+	font-weight: 700;
+	font-size: 13px;
+	line-height: 19.5px;
+	letter-spacing: 1.6px;
+	text-transform: uppercase;
+	color: var(--spa-muted) !important;
+}
+
+.spa__review .spa__h3 {
+	margin-top: 12px;
+	font-family: var(--spa-sans) !important;
+	font-weight: 400;
+	line-height: 34px;
+}
+
+.spa__dl {
+	margin-top: 32px !important;
+	border: 0.8px solid rgba(255, 255, 255, 0.12);
+	border-radius: 12px;
+	background: var(--spa-dl);
+}
+
+.spa__dl > div {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	padding: 14px 20px;
+	border-bottom: 0.8px solid rgba(255, 255, 255, 0.08);
+}
+
+.spa__dl > div:last-child {
+	border-bottom: 0;
+}
+
+.spa__dl dt,
+.spa__dt {
+	align-self: center;
+	font-family: var(--spa-display);
+	font-weight: 600;
+	font-size: 12.5px;
+	letter-spacing: 1.6px;
+	text-transform: uppercase;
+	color: var(--spa-text-70) !important;
+}
+
+.spa__dl dd {
+	font-size: 15px;
+	line-height: 22px;
+	overflow-wrap: anywhere;
+	color: #fff;
+}
+
+.spa__summary .spa__dt {
+	line-height: 17px;
+}
+
+.spa__summary {
+	margin-top: 52px;
+	padding: 16px 20px;
+	border: 0.8px solid rgba(255, 255, 255, 0.12);
+	border-radius: 12px;
+	background: var(--spa-dl);
+}
+
+.spa__summary p + p {
+	margin-top: 8px;
+	font-size: 15px;
+	line-height: 22px;
+	color: #fff;
+}
+
+.spa__disclaimer {
+	margin-top: 48px !important;
+	font-size: 13px;
+	line-height: 20px;
+	color: var(--spa-muted) !important;
+}
+
+.spa__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin-top: 28px;
+}
+
+.spa__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	height: 56px;
+	padding: 12px 28px;
+	border-radius: 6px;
+	font-family: var(--spa-display) !important;
+	font-weight: 500;
+	font-size: 18px;
+	line-height: 1.4;
+	white-space: nowrap;
+	transition: background-color 250ms var(--spa-ease), color 250ms var(--spa-ease), border-color 250ms var(--spa-ease);
+}
+
+.spa__btn--solid {
+	border: 1px solid #fff;
+	background: #fff;
+	color: #050c2e !important;
+}
+
+.spa__btn--solid:hover:not(:disabled) {
+	background: rgba(255, 255, 255, 0.1);
+	color: #fff !important;
+}
+
+.spa__btn--ghost {
+	border: 1px solid rgba(255, 255, 255, 0.37);
+	background: transparent;
+	color: #fff !important;
+}
+
+.spa__btn--ghost:hover:not(:disabled) {
+	border-color: #fff;
+	background: rgba(255, 255, 255, 0.06);
+}
+
+.spa__btn:disabled {
+	opacity: 0.65;
+	cursor: progress;
+}
+
+/* Status: sent / error / unavailable */
+.spa__status {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: 100%;
+	padding: 30px 16px;
+	text-align: center;
+	animation: spa-rise 360ms var(--spa-ease) both;
+}
+
+.spa__status-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 58.4px;
+	height: 58.4px;
+	margin-bottom: 20px;
+	border-radius: 50%;
+	background: #3fd68f;
+	box-shadow: 0 0 0 9.8px rgba(63, 214, 143, 0.14);
+}
+
+.spa__status--error .spa__status-icon { background: #d63f3f; box-shadow: 0 0 0 9.8px rgba(214, 63, 63, 0.14); }
+.spa__status--unavailable .spa__status-icon { background: #d6903f; box-shadow: 0 0 0 9.8px rgba(214, 144, 63, 0.14); }
+
+.spa__status-title {
+	font-family: var(--spa-sans) !important;
+	font-weight: 400;
+	font-size: 24px;
+	line-height: 34px;
+	color: #fff;
+}
+
+.spa__status-meta {
+	margin-top: 6px !important;
+	font-family: var(--spa-display) !important;
+	font-weight: 600;
+	font-size: 12.5px;
+	line-height: normal;
+	letter-spacing: 1.6px;
+	text-transform: uppercase;
+	color: var(--spa-text-70) !important;
+}
+
+.spa__status-text {
+	max-width: 441px;
+	margin-top: 8px !important;
+	font-family: var(--spa-display) !important;
+	font-size: 15px;
+	line-height: 26px;
+	color: var(--spa-text-70) !important;
+}
+
+.spa__status-meta + .spa__status-text {
+	margin-top: 12px !important;
+}
+
+@media (max-width: 767px) {
+	.spa__status-text br { display: none; }
+}
+
+.spa__status-text a {
+	color: #fff;
+	text-decoration: underline;
+}
+
+.spa__actions--sm {
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.spa__actions--sm .spa__btn svg {
+	width: 9.2px;
+	height: 9.2px;
+}
+
+.spa__actions--sm .spa__btn {
+	height: 43px;
+	padding: 9px 21.5px;
+	gap: 9px;
+	border-radius: 4.6px;
+	font-size: 15px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Tablet + mobile: full-screen sheet (no page title / back link, as in the mobile designs)
+ * ------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+	.spa__layout {
+		gap: 48px;
+	}
+}
+
+@media (max-width: 767px) {
+	.spa {
+		background: var(--spa-panel);
+	}
+
+	.spa__scroll {
+		overflow: hidden;
+	}
+
+	.spa__layout {
+		display: block;
+		height: var(--spa-vh, 100dvh);
+		min-height: 0;
+		padding: 0;
+	}
+
+	.spa__back,
+	.spa__intro {
+		display: none;
+	}
+
+	.spa__main {
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Mobile frames: #0d122a sheet; the tinted inner glow only shows while it pulses. */
+	.spa__panel,
+	.spa__panel[data-view="welcome"],
+	.spa__panel[data-view="chat"] {
+		--spa-mglow: rgba(58, 101, 255, 0.38);
+		height: 100%;
+		min-height: 0;
+		max-height: none;
+		gap: 0;
+		outline: 0;
+		border-radius: 0;
+		filter: none;
+		background: var(--spa-bg);
+	}
+
+	/* Glow inside the chat area only (between the header and the footer). */
+	.spa__stage {
+		position: relative;
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-height: 0;
+	}
+
+	/* Busy glow: the outer layer has no room on a full-screen sheet, so pulse a deeper inner one. */
+	.spa__panel::before {
+		display: none;
+	}
+
+	.spa__stage::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+		box-shadow:
+			inset 0 0 6px 1px color-mix(in srgb, var(--spa-tone) 45%, transparent),
+			inset 0 0 12px 2px var(--spa-mglow),
+			inset 0 0 20px 3px var(--spa-mglow);
+		opacity: calc(var(--spa-busy) * var(--spa-pulse));
+	}
+
+	.spa__panel[data-greet] .spa__stage::before,
+	.spa__panel[data-tone="success"] .spa__stage::before,
+	.spa__panel[data-tone="error"] .spa__stage::before,
+	.spa__panel[data-tone="warning"] .spa__stage::before {
+		animation: spa-glow-pulse-twice 3s ease-in-out forwards;
+	}
+
+	.spa__panel[data-busy] .spa__stage::before {
+		animation: spa-glow-pulse 1.5s ease-in-out infinite;
+	}
+
+	.spa__panel[data-tone="success"] { --spa-mglow: rgba(63, 214, 143, 0.38); }
+	.spa__panel[data-tone="error"] { --spa-mglow: rgba(214, 63, 63, 0.38); }
+	.spa__panel[data-tone="warning"] { --spa-mglow: rgba(214, 144, 63, 0.38); }
+
+	.spa__head {
+		padding: 24px;
+	}
+
+	.spa__brand-icon,
+	.spa__panel[data-view="welcome"] .spa__brand-icon {
+		width: 29px;
+		height: 29px;
+		border-radius: 4.774px;
+		background: var(--spa-bg);
+	}
+
+	.spa__brand-icon img {
+		width: 32.819px;
+		height: 32.819px;
+	}
+
+	.spa__brand-name { font-size: 18px; line-height: 24px; }
+	.spa__brand-text { gap: 4px; }
+	.spa__brand-sub { font-size: 10px; line-height: normal; }
+
+	.spa__head-actions,
+	.spa__panel[data-view="welcome"] .spa__head-actions {
+		gap: 7px;
+	}
+
+	.spa__rule {
+		width: 100%;
+		margin: 0;
+		border-top-color: #2f384a;
+	}
+
+	.spa__body,
+	.spa__panel[data-view="chat"] .spa__body {
+		flex: 1 1 auto;
+		max-height: none;
+		overflow-y: auto;
+		padding: 50px 32px 32px;
+	}
+
+	/* Welcome */
+	.spa__panel[data-view="welcome"] .spa__body {
+		flex: 1 1 auto;
+		padding: 38px 24px 24px;
+	}
+
+	.spa__welcome {
+		gap: 15.875px;
+	}
+
+	.spa__welcome .spa__h3 {
+		font-size: 16px;
+		line-height: 21px;
+	}
+
+	.spa__topics {
+		gap: 8.265px;
+	}
+
+	.spa__topic {
+		height: 90px;
+		gap: 12px;
+		padding: 16px 12px;
+		border-width: 0.551px;
+		border-radius: 5.51px;
+	}
+
+	.spa__topic > img {
+		width: 20px;
+		height: 20px;
+	}
+
+	.spa__topic > span {
+		gap: 2.755px;
+		font-size: 14px;
+		line-height: 16.529px;
+		white-space: nowrap;
+	}
+
+	.spa__topic > span img {
+		width: 12px;
+		height: 12px;
+	}
+
+	/* Conversation */
+	.spa__msg p { font-size: 16px; }
+	.spa__msg--user p { line-height: 28px; }
+	.spa__msg--assistant p { line-height: 27px; }
+
+	.spa__composer {
+		gap: 16px;
+		padding: 24px;
+	}
+
+	.spa__mic {
+		background: var(--spa-card);
+		opacity: 0.8;
+	}
+
+	.spa__replies {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		margin: 0 -24px;
+		padding: 0 24px;
+		scrollbar-width: none;
+	}
+
+	.spa__replies::-webkit-scrollbar { display: none; }
+
+	.spa__chip {
+		flex: none;
+		height: 38px;
+	}
+
+	.spa__foot {
+		padding: 20px 24px calc(20px + env(safe-area-inset-bottom));
+	}
+
+	.spa__dock {
+		padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
+	}
+
+	/* Review */
+	.spa__panel[data-view="review"] .spa__body {
+		padding: 32px 29px 32px 32px;
+	}
+
+	.spa__review {
+		margin: -2px 0 0;
+	}
+
+	.spa__dl {
+		margin-top: 24px !important;
+	}
+
+	.spa__dl > div {
+		grid-template-columns: 136px 1fr;
+	}
+
+	.spa__dl dd {
+		font-size: 14px;
+	}
+
+	.spa__summary {
+		margin-top: 44px;
+	}
+
+	.spa__summary .spa__dt {
+		font-family: var(--spa-mono) !important;
+		font-weight: 600;
+		font-size: 12px;
+		line-height: 18px;
+		letter-spacing: 1.2px;
+		color: var(--spa-muted) !important;
+	}
+
+	.spa__summary p + p {
+		line-height: 24px;
+	}
+
+	.spa__disclaimer {
+		margin-top: 40px !important;
+	}
+
+	.spa__actions {
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.spa__actions .spa__btn {
+		width: 100%;
+	}
+
+	.spa__actions--sm {
+		flex-direction: row;
+		justify-content: center;
+		gap: 12px;
+	}
+
+	.spa__actions--sm .spa__btn {
+		width: auto;
+	}
+
+	/* Status */
+	.spa__status {
+		padding: 30px 0;
+	}
+
+	.spa__status-icon {
+		margin-bottom: 23px;
+	}
+
+	.spa__status-title {
+		font-size: 20px;
+	}
+
+	.spa__status-text {
+		font-size: 14px;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion
+ * ------------------------------------------------------------------------- */
+@keyframes spa-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spa-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes spa-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes spa-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes spa-glow-pulse { 0%, 100% { --spa-pulse: 0.1; } 50% { --spa-pulse: 1; } }
+/* Two beats, ending with the extra glow gone (held by fill-mode: forwards). */
+@keyframes spa-glow-pulse-twice { 0%, 50%, 100% { --spa-pulse: 0; } 25%, 75% { --spa-pulse: 1; } }
+@keyframes sp-contact-orbit {
+	0%, 8% { --sp-orbit: 0deg; }
+	87.5% { --sp-orbit: 720deg; }
+	100% { --sp-orbit: 720deg; }
+}
+@keyframes sp-contact-orbit-end {
+	0%, 8% { opacity: 0; }
+	12%, 87.5% {
+		opacity: 1;
+		animation-timing-function: ease-in-out;
+	}
+	100% { opacity: 0; }
+}
+/* One blink when the button scrolls into view, then off while the lights travel, then the steady glow. */
+@keyframes sp-contact-halo {
+	0% {
+		--sp-halo: 0;
+		animation-timing-function: ease-out;
+	}
+	3% {
+		--sp-halo: 1;
+		animation-timing-function: ease-in;
+	}
+	8%, 87.5% {
+		--sp-halo: 0;
+		animation-timing-function: ease-in-out;
+	}
+	100% { --sp-halo: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.spa,
+	.spa *,
+	.spa *::before,
+	.spa *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+
+	.spa__thinking span {
+		color: rgba(255, 255, 255, 0.6);
+		background: none;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Homepage contact section (entry point)
+ * ------------------------------------------------------------------------- */
+.sp-contact-intro__title,
+.sp-contact-intro__text,
+.sp-contact-actions {
+	max-width: 580px;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* Line breaks used only by the mobile design. */
+.sp-br-m {
+	display: none;
+}
+
+.sp-contact-intro__title {
+	font-family: var(--spa-sans);
+	font-weight: 400;
+	font-size: 32px;
+	line-height: 54px;
+	color: #fff;
+}
+
+.sp-contact-intro__text {
+	margin-top: 40px;
+	font-family: var(--spa-display) !important;
+	font-size: 20px;
+	line-height: 32px;
+	color: var(--spa-text-70) !important;
+	background: none !important;
+}
+
+.sp-contact-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	margin-top: 40px;
+}
+
+.sp-contact-actions__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+}
+
+.sp-contact-start {
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	height: 56px;
+	padding: 12px 28px;
+	border: 2.5px solid var(--spa-accent);
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: 0 0 11px rgb(112 143 255 / var(--sp-halo));
+	font-family: var(--spa-display);
+	font-weight: 500;
+	font-size: 18px;
+	line-height: 1.4;
+	color: #fff;
+	cursor: pointer;
+	transition: background-color 250ms var(--spa-ease);
+}
+
+.sp-contact-start--play {
+	animation: sp-contact-halo 6.4s linear forwards;
+}
+
+/* Two soft segments travel opposite each other. Each tail ends where the other begins,
+ * then both ease into the steady outer glow. The fill keeps the glow outside the button. */
+.sp-contact-start::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: -4px;
+	border-radius: 8px;
+	background:
+		conic-gradient(
+			from var(--sp-orbit),
+			transparent 0deg,
+			rgba(112, 143, 255, 0.07) 30deg,
+			rgba(112, 143, 255, 0.16) 90deg,
+			rgba(112, 143, 255, 0.32) 145deg,
+			rgba(190, 202, 255, 0.55) 172deg,
+			transparent 180deg,
+			transparent 360deg
+		),
+		conic-gradient(
+			from calc(var(--sp-orbit) + 180deg),
+			transparent 0deg,
+			rgba(112, 143, 255, 0.07) 30deg,
+			rgba(112, 143, 255, 0.16) 90deg,
+			rgba(112, 143, 255, 0.32) 145deg,
+			rgba(190, 202, 255, 0.55) 172deg,
+			transparent 180deg,
+			transparent 360deg
+		);
+	filter: blur(4px);
+	pointer-events: none;
+}
+
+.sp-contact-start--play::before {
+	animation:
+		sp-contact-orbit 6.4s linear forwards,
+		sp-contact-orbit-end 6.4s linear forwards;
+}
+
+.sp-contact-start::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	border-radius: inherit;
+	background: #0d122a;
+	pointer-events: none;
+}
+
+.sp-contact-start:hover {
+	background: rgba(190, 202, 255, 0.08);
+	box-shadow: 0 0 18px #708fff;
+	transition: background-color 250ms var(--spa-ease), box-shadow 250ms var(--spa-ease);
+}
+
+.sp-contact-start svg {
+	transition: transform 250ms var(--spa-ease);
+}
+
+.sp-contact-start:hover svg {
+	transform: translateX(3px);
+}
+
+.sp-contact-form-link {
+	height: 56px;
+	padding: 12px 28px;
+	border: 0;
+	background: none;
+	font-family: var(--spa-display);
+	font-weight: 500;
+	font-size: 18px;
+	line-height: 1.4;
+	color: rgba(255, 255, 255, 0.8);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.sp-contact-form-link:hover {
+	color: #fff;
+}
+
+.sp-contact-note {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-family: var(--spa-display) !important;
+	font-weight: 600;
+	font-size: 12.5px;
+	letter-spacing: 1.6px;
+	color: rgba(255, 255, 255, 0.6) !important;
+	background: none !important;
+}
+
+.sp-contact-note img {
+	flex: none;
+	width: 23.313px;
+	height: 23.313px;
+	margin: -1.356px;
+}
+
+.sp-contact-start:focus-visible,
+.sp-contact-form-link:focus-visible {
+	outline: 2px solid var(--spa-accent);
+	outline-offset: 3px;
+}
+
+#sp-contact-form-wrap:not([hidden]) {
+	animation: spa-rise 320ms var(--spa-ease) both;
+}
+
+@media (max-width: 767px) {
+	.sp-contact-intro__title {
+		font-size: 28px;
+		line-height: 42px;
+	}
+
+	.sp-contact-intro__text {
+		margin-top: 24px;
+		font-size: 18px;
+		line-height: 32px;
+	}
+
+	.sp-contact-actions__row {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+	}
+
+	.sp-contact-start {
+		width: 100%;
+	}
+
+	.sp-br-m {
+		display: inline;
+	}
+
+	.sp-contact-note {
+		max-width: 368px;
+		line-height: 20px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sp-contact-start,
+	.sp-contact-start::before,
+	.sp-contact-start--play,
+	.sp-contact-start--play::before {
+		animation: none;
+	}
+
+	.sp-contact-start {
+		box-shadow: 0 0 11px rgb(112 143 255);
+	}
+
+	.sp-contact-start::before {
+		background: none;
+	}
+}

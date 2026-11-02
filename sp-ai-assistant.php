@@ -27,9 +27,11 @@ require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-limiter.php'
 require_once SP_AI_ASSISTANT_PATH . 'includes/providers/class-sp-ai-assistant-provider-anthropic.php';
 require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-chat.php';
 require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-rest.php';
+require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-settings.php';
 
 SP_AI_Assistant_Briefs::init();
 SP_AI_Assistant_Rest::init();
+SP_AI_Assistant_Settings::init();
 
 /**
  * Register the post type before flushing so the admin screens work right after activation.

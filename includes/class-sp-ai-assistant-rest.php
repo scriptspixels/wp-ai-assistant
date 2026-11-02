@@ -99,7 +99,7 @@ class SP_AI_Assistant_Rest {
 		}
 
 		if ( ! SP_AI_Assistant_Limiter::allow_message() ) {
-			return self::error( 'sp_ai_rate_limited', __( 'You have sent a lot of messages. Please try again later, or use the contact form.', 'sp-ai-assistant' ), 429 );
+			return self::error( 'sp_ai_rate_limited', __( 'You have sent a lot of messages. Please try again later.', 'sp-ai-assistant' ), 429 );
 		}
 
 		$reply = SP_AI_Assistant_Chat::reply(
@@ -148,7 +148,7 @@ class SP_AI_Assistant_Rest {
 		}
 
 		if ( ! SP_AI_Assistant_Limiter::allow_submit() ) {
-			return self::error( 'sp_ai_rate_limited', __( 'You have sent several briefs recently. Please try again later, or use the contact form.', 'sp-ai-assistant' ), 429 );
+			return self::error( 'sp_ai_rate_limited', __( 'You have sent several inquiries recently. Please try again later.', 'sp-ai-assistant' ), 429 );
 		}
 
 		$state    = is_array( $params['state'] ?? null ) ? $params['state'] : array();
@@ -157,7 +157,7 @@ class SP_AI_Assistant_Rest {
 
 		$post_id = SP_AI_Assistant_Briefs::create( $brief, $topic, $messages, $submission_id );
 		if ( ! $post_id ) {
-			return self::error( 'sp_ai_save_failed', __( 'The brief could not be saved.', 'sp-ai-assistant' ), 500 );
+			return self::error( 'sp_ai_save_failed', __( 'Your inquiry could not be saved.', 'sp-ai-assistant' ), 500 );
 		}
 
 		SP_AI_Assistant_Mailer::send_brief( $post_id );
@@ -308,7 +308,7 @@ class SP_AI_Assistant_Rest {
 			return true;
 		}
 
-		return self::error( 'sp_ai_forbidden', __( 'This assistant can only be used on the Scripts + Pixels site.', 'sp-ai-assistant' ), 403 );
+		return self::error( 'sp_ai_forbidden', SP_AI_Assistant_Config::forbidden_message(), 403 );
 	}
 
 	/**

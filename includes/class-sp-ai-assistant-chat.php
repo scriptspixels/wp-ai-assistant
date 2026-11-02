@@ -120,7 +120,7 @@ class SP_AI_Assistant_Chat {
 			$messages      = array(
 				sprintf(
 					/* translators: %s: name of the person who follows up. */
-					__( 'Before I put the brief together, what name and email should %s reply to?', 'sp-ai-assistant' ),
+					__( 'Before I put your inquiry together, what name and email should %s reply to?', 'sp-ai-assistant' ),
 					SP_AI_Assistant_Config::contact_name()
 				),
 			);
@@ -168,9 +168,7 @@ class SP_AI_Assistant_Chat {
 	 */
 	private static function off_topic( array $state ) {
 		return array(
-			'messages'       => array(
-				__( 'I can only help with Scripts + Pixels and projects with the studio. What are you looking to work on?', 'sp-ai-assistant' ),
-			),
+			'messages'       => array( SP_AI_Assistant_Config::off_topic_message() ),
 			'quickReplies'   => array(),
 			'briefPatch'     => array(),
 			'step'           => null,
@@ -281,16 +279,18 @@ class SP_AI_Assistant_Chat {
 	}
 
 	/**
-	 * Behavior rules then studio facts, from knowledge/, with the contact name filled in.
+	 * Behavior rules from knowledge/system-prompt.md, then the site owner's facts from Settings,
+	 * with the contact name filled in.
 	 *
 	 * @return string
 	 */
 	private static function system_prompt() {
-		$parts = array();
-		foreach ( array( 'system-prompt.md', 'studio.md' ) as $file ) {
-			$parts[] = trim( (string) file_get_contents( SP_AI_ASSISTANT_PATH . 'knowledge/' . $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$rules     = trim( (string) file_get_contents( SP_AI_ASSISTANT_PATH . 'knowledge/system-prompt.md' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$knowledge = SP_AI_Assistant_Config::knowledge();
+		if ( '' === $knowledge ) {
+			$knowledge = 'No facts have been provided. For any question about {contact_name}, say {contact_name} can answer it and offer to include it in the inquiry.';
 		}
-		return str_replace( '{contact_name}', SP_AI_Assistant_Config::contact_name(), implode( "\n\n", $parts ) );
+		return str_replace( '{contact_name}', SP_AI_Assistant_Config::contact_name(), $rules . "\n\n# Studio facts\n\n" . $knowledge );
 	}
 
 	/**
