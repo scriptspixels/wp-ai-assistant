@@ -125,7 +125,7 @@ class SP_AI_Assistant_Settings {
 
 		if ( isset( $input['provider'] ) ) {
 			$provider          = sanitize_key( $input['provider'] );
-			$saved['provider'] = in_array( $provider, SP_AI_Assistant_Config::PROVIDERS, true ) ? $provider : 'mock';
+			$saved['provider'] = array_key_exists( $provider, SP_AI_Assistant_Config::providers() ) ? $provider : 'mock';
 		}
 
 		if ( isset( $input['model'] ) ) {
@@ -256,10 +256,7 @@ class SP_AI_Assistant_Settings {
 	 * Provider select.
 	 */
 	public static function render_provider_field() {
-		$labels = array(
-			'mock'      => __( 'Mock (scripted demo, no external calls)', 'sp-ai-assistant' ),
-			'anthropic' => __( 'Anthropic (Claude)', 'sp-ai-assistant' ),
-		);
+		$labels = SP_AI_Assistant_Config::providers();
 		$locked = SP_AI_Assistant_Config::is_locked( 'provider' );
 		printf(
 			'<select id="sp-ai-assistant-provider" name="%s[provider]"%s>',

@@ -337,7 +337,7 @@ class SP_AI_Assistant_Briefs {
 		}
 		printf(
 			'<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-			esc_html__( 'AI Assistant: Anthropic is selected but no API key is saved, so the assistant reports itself unavailable.', 'sp-ai-assistant' ),
+			esc_html__( 'AI Assistant: the selected provider is not configured (no API key is saved), so the assistant reports itself unavailable.', 'sp-ai-assistant' ),
 			esc_url( SP_AI_Assistant_Settings::url() ),
 			esc_html__( 'Add a key in Settings.', 'sp-ai-assistant' )
 		);

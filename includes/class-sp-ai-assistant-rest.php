@@ -162,6 +162,17 @@ class SP_AI_Assistant_Rest {
 
 		SP_AI_Assistant_Mailer::send_brief( $post_id );
 
+		/**
+		 * After a confirmed inquiry is saved and the notification email was attempted
+		 * (_sp_email_status is sent or failed). Not fired again for a retried submission.
+		 *
+		 * @param int         $post_id  Inquiry (sp_brief) post ID.
+		 * @param array       $brief    Sanitized brief, see sanitize_brief().
+		 * @param string|null $topic    Topic key.
+		 * @param array       $messages Sanitized transcript: [ { role, text } ].
+		 */
+		do_action( 'sp_ai_assistant_inquiry_saved', $post_id, $brief, $topic, $messages );
+
 		return rest_ensure_response( array( 'ref' => SP_AI_Assistant_Briefs::ref( $post_id ) ) );
 	}
 

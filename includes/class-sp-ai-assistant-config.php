@@ -17,8 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class SP_AI_Assistant_Config {
 
-	const PROVIDERS = array( 'mock', 'anthropic' );
-
 	const DEFAULT_MODEL = 'claude-haiku-5-5';
 
 	/**
@@ -74,15 +72,41 @@ class SP_AI_Assistant_Config {
 	}
 
 	/**
-	 * Model provider: anthropic or mock. Defaults to mock so nothing calls a paid API
-	 * until it is configured on purpose.
+	 * Available providers, label keyed by provider key. Mock is always available.
+	 *
+	 * @return array
+	 */
+	public static function providers() {
+		$mock = __( 'Mock (scripted demo, no external calls)', 'sp-ai-assistant' );
+
+		/**
+		 * Providers offered on the settings screen. An add-on that adds one here should also
+		 * register its callable with sp_ai_assistant_provider_callbacks.
+		 *
+		 * @param array $providers Label keyed by provider key.
+		 */
+		$providers = apply_filters(
+			'sp_ai_assistant_providers',
+			array(
+				'mock'      => $mock,
+				'anthropic' => __( 'Anthropic (Claude)', 'sp-ai-assistant' ),
+			)
+		);
+		$providers = is_array( $providers ) ? array_map( 'strval', $providers ) : array();
+
+		return array_merge( array( 'mock' => $mock ), $providers );
+	}
+
+	/**
+	 * Selected model provider. Defaults to mock so nothing calls a paid API until it is
+	 * configured on purpose.
 	 *
 	 * @return string
 	 */
 	public static function provider() {
 		$provider = self::is_locked( 'provider' ) ? (string) SP_AI_ASSISTANT_PROVIDER : (string) self::settings()['provider'];
 		$provider = strtolower( $provider );
-		return in_array( $provider, self::PROVIDERS, true ) ? $provider : 'mock';
+		return array_key_exists( $provider, self::providers() ) ? $provider : 'mock';
 	}
 
 	/**
@@ -252,6 +276,18 @@ class SP_AI_Assistant_Config {
 	 * @return bool
 	 */
 	public static function is_ready() {
-		return 'mock' === self::provider() || '' !== self::api_key();
+		$provider = self::provider();
+		if ( 'mock' === $provider ) {
+			return true;
+		}
+
+		/**
+		 * Whether the selected provider is configured. Add-on providers with their own key
+		 * can answer here.
+		 *
+		 * @param bool   $ready    True when the plugin's API key is set.
+		 * @param string $provider Selected provider key.
+		 */
+		return (bool) apply_filters( 'sp_ai_assistant_is_ready', '' !== self::api_key(), $provider );
 	}
 }

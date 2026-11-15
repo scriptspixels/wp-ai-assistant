@@ -22,12 +22,36 @@ class SP_AI_Assistant_Limiter {
 	const SUBMIT_HOUR   = 3;
 
 	/**
+	 * Current limits. Window lengths are fixed; only the counts can change.
+	 *
+	 * @return array message_burst (per 10 minutes), message_day, submit_hour, daily_turns (site-wide).
+	 */
+	public static function limits() {
+		$defaults = array(
+			'message_burst' => self::MESSAGE_BURST,
+			'message_day'   => self::MESSAGE_DAY,
+			'submit_hour'   => self::SUBMIT_HOUR,
+			'daily_turns'   => SP_AI_Assistant_Config::daily_turn_cap(),
+		);
+
+		/**
+		 * Rate limits. 0 blocks that action entirely.
+		 *
+		 * @param array $limits message_burst, message_day, submit_hour, daily_turns.
+		 */
+		$limits = apply_filters( 'sp_ai_assistant_limits', $defaults );
+		$limits = wp_parse_args( is_array( $limits ) ? array_intersect_key( $limits, $defaults ) : array(), $defaults );
+		return array_map( static fn( $value ) => max( 0, (int) $value ), $limits );
+	}
+
+	/**
 	 * Whether this visitor may send another message. Increments the counters when allowed.
 	 *
 	 * @return bool
 	 */
 	public static function allow_message() {
-		if ( self::count( 'msg10' ) >= self::MESSAGE_BURST || self::count( 'msg1d' ) >= self::MESSAGE_DAY ) {
+		$limits = self::limits();
+		if ( self::count( 'msg10' ) >= $limits['message_burst'] || self::count( 'msg1d' ) >= $limits['message_day'] ) {
 			return false;
 		}
 		self::bump( 'msg10', 10 * MINUTE_IN_SECONDS );
@@ -41,7 +65,7 @@ class SP_AI_Assistant_Limiter {
 	 * @return bool
 	 */
 	public static function allow_submit() {
-		if ( self::count( 'submit' ) >= self::SUBMIT_HOUR ) {
+		if ( self::count( 'submit' ) >= self::limits()['submit_hour'] ) {
 			return false;
 		}
 		self::bump( 'submit', HOUR_IN_SECONDS );
@@ -56,7 +80,7 @@ class SP_AI_Assistant_Limiter {
 	 * @return bool
 	 */
 	public static function allow_model_call() {
-		if ( self::count( 'turns', false ) >= SP_AI_Assistant_Config::daily_turn_cap() ) {
+		if ( self::count( 'turns', false ) >= self::limits()['daily_turns'] ) {
 			return false;
 		}
 		self::bump( 'turns', self::seconds_until_midnight(), false );

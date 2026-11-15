@@ -35,25 +35,49 @@ class SP_AI_Assistant_Chat {
 			return new WP_Error( 'sp_ai_unavailable', __( 'The assistant is not configured.', 'sp-ai-assistant' ), array( 'status' => 503 ) );
 		}
 
-		switch ( SP_AI_Assistant_Config::provider() ) {
-			case 'mock':
-				return self::normalize( SP_AI_Assistant_Mock::reply( $message, $state ) );
-
-			case 'anthropic':
-				return self::model_reply( $state );
-
-			default:
-				return new WP_Error( 'sp_ai_unavailable', __( 'This provider is not available yet.', 'sp-ai-assistant' ), array( 'status' => 503 ) );
+		$provider = SP_AI_Assistant_Config::provider();
+		if ( 'mock' === $provider ) {
+			return self::normalize( SP_AI_Assistant_Mock::reply( $message, $state ) );
 		}
+
+		$complete = self::provider_callback( $provider );
+		if ( ! $complete ) {
+			return new WP_Error( 'sp_ai_unavailable', __( 'This provider is not available yet.', 'sp-ai-assistant' ), array( 'status' => 503 ) );
+		}
+
+		return self::model_reply( $state, $complete );
+	}
+
+	/**
+	 * Callable that makes one model call for a provider.
+	 *
+	 * @param string $provider Provider key.
+	 * @return callable|null
+	 */
+	private static function provider_callback( $provider ) {
+		/**
+		 * Model call per provider key. Each callable takes ( $system, $context, $turns, $schema )
+		 * and returns the decoded reply array, or a WP_Error whose data has 'retryable' => true
+		 * when a second attempt might succeed. See SP_AI_Assistant_Provider_Anthropic::complete().
+		 *
+		 * @param array $callbacks Callable keyed by provider key.
+		 */
+		$callbacks = apply_filters(
+			'sp_ai_assistant_provider_callbacks',
+			array( 'anthropic' => array( 'SP_AI_Assistant_Provider_Anthropic', 'complete' ) )
+		);
+		$callback  = is_array( $callbacks ) ? ( $callbacks[ $provider ] ?? null ) : null;
+		return is_callable( $callback ) ? $callback : null;
 	}
 
 	/**
 	 * Ask the model, retrying once when the call worked but the reply was unusable.
 	 *
-	 * @param array $state Sanitized state.
+	 * @param array    $state    Sanitized state.
+	 * @param callable $complete Provider call.
 	 * @return array|WP_Error
 	 */
-	private static function model_reply( array $state ) {
+	private static function model_reply( array $state, callable $complete ) {
 		$system  = self::system_prompt();
 		$context = self::context( $state );
 		$turns   = self::turns( $state['messages'] );
@@ -63,7 +87,10 @@ class SP_AI_Assistant_Chat {
 				return new WP_Error( 'sp_ai_unavailable', __( 'The assistant is unavailable right now.', 'sp-ai-assistant' ), array( 'status' => 503 ) );
 			}
 
-			$output = SP_AI_Assistant_Provider_Anthropic::complete( $system, $context, $turns, self::schema() );
+			$output = call_user_func( $complete, $system, $context, $turns, self::schema() );
+			if ( ! is_array( $output ) && ! is_wp_error( $output ) ) {
+				return new WP_Error( 'sp_ai_provider_error', __( 'The assistant is unavailable right now.', 'sp-ai-assistant' ), array( 'status' => 502 ) );
+			}
 			if ( is_wp_error( $output ) ) {
 				if ( empty( $output->get_error_data()['retryable'] ) ) {
 					return $output;
@@ -296,11 +323,18 @@ class SP_AI_Assistant_Chat {
 			$topics[] = '- ' . $key . ': ' . $label;
 		}
 
-		return str_replace(
+		$prompt = str_replace(
 			array( '{topics}', '{site_name}', '{contact_name}' ),
 			array( implode( "\n", $topics ), SP_AI_Assistant_Config::site_name(), SP_AI_Assistant_Config::contact_name() ),
 			$rules . "\n\n# Business facts\n\n" . $knowledge
 		);
+
+		/**
+		 * Final system prompt sent to the model.
+		 *
+		 * @param string $prompt Behavior rules plus business facts.
+		 */
+		return (string) apply_filters( 'sp_ai_assistant_system_prompt', $prompt );
 	}
 
 	/**
