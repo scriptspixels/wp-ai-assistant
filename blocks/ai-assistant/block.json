@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "scriptsandpixels/ai-assistant",
+	"title": "Scripts + Pixels AI Assistant",
+	"category": "widgets",
+	"icon": "format-chat",
+	"description": "A button that opens the AI assistant chat.",
+	"textdomain": "scriptsandpixels-ai-assistant",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "AI Assistant"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": true
+	},
+	"editorScript": "sp-ai-assistant-block",
+	"editorStyle": "file:./editor.css"
+}

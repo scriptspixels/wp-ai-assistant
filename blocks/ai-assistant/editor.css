@@ -1,0 +1,10 @@
+/**
+ * Editor canvas only. The front-end button is as wide as its label.
+ * Keep the editable control the same, instead of the full content width.
+ */
+.wp-block-scriptsandpixels-ai-assistant .spa-launch {
+	box-sizing: border-box;
+	display: inline-block;
+	width: fit-content;
+	max-width: 100%;
+}

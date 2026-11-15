@@ -1,9 +1,11 @@
 <?php
 /**
- * Front-end chat UI: script modules, styles, and the [sp_ai_assistant] shortcode.
+ * Front-end chat UI: script modules, styles, the AI Assistant block, and the
+ * [sp_ai_assistant] shortcode.
  *
- * Assets load only on pages that use the shortcode, or wherever the sp_ai_assistant_load_assets
- * filter turns them on. Any element with data-sp-assistant-open opens the chat.
+ * Assets load on pages that contain the block or the shortcode, or wherever the
+ * sp_ai_assistant_load_assets filter turns them on. Any element with
+ * data-sp-assistant-open opens the chat.
  *
  * The browser receives the REST URL, follow-up name, icons URL, and topics. Never the API key.
  *
@@ -21,6 +23,8 @@ class SP_AI_Assistant_Frontend {
 
 	const SHORTCODE = 'sp_ai_assistant';
 
+	const BLOCK = 'scriptsandpixels/ai-assistant';
+
 	/**
 	 * Entry module. Its ID also names the data tag the UI reads: wp-script-module-data-sp-assistant.
 	 */
@@ -32,6 +36,7 @@ class SP_AI_Assistant_Frontend {
 	 * Hook everything up.
 	 */
 	public static function init() {
+		add_action( 'init', array( __CLASS__, 'register_block' ) );
 		add_action( 'init', array( __CLASS__, 'register_shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'maybe_enqueue' ) );
@@ -39,7 +44,28 @@ class SP_AI_Assistant_Frontend {
 	}
 
 	/**
-	 * Register the shortcode.
+	 * Register the block. The editor script handle is named in block.json.
+	 */
+	public static function register_block() {
+		$editor_script = SP_AI_ASSISTANT_PATH . 'blocks/ai-assistant/index.js';
+		wp_register_script(
+			'sp-ai-assistant-block',
+			SP_AI_ASSISTANT_URL . 'blocks/ai-assistant/index.js',
+			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-i18n' ),
+			file_exists( $editor_script ) ? (string) filemtime( $editor_script ) : SP_AI_ASSISTANT_VERSION,
+			true
+		);
+
+		register_block_type_from_metadata(
+			SP_AI_ASSISTANT_PATH . 'blocks/ai-assistant',
+			array(
+				'render_callback' => array( __CLASS__, 'render_block' ),
+			)
+		);
+	}
+
+	/**
+	 * Register the shortcode. Kept so pages that already use it keep working.
 	 */
 	public static function register_shortcode() {
 		add_shortcode( self::SHORTCODE, array( __CLASS__, 'render_shortcode' ) );
@@ -80,17 +106,17 @@ class SP_AI_Assistant_Frontend {
 	}
 
 	/**
-	 * Load the UI on singular pages whose content has the shortcode, or wherever the filter says.
+	 * Load the UI on singular pages whose content has the block or the shortcode.
 	 */
 	public static function maybe_enqueue() {
 		$post = get_post();
-		$load = is_singular() && $post && has_shortcode( $post->post_content, self::SHORTCODE );
+		$load = is_singular() && $post && ( has_block( self::BLOCK, $post ) || has_shortcode( $post->post_content, self::SHORTCODE ) );
 
 		/**
 		 * Whether to load the chat UI on this request. Themes can return true to load it on pages
 		 * that open the chat with their own [data-sp-assistant-open] markup.
 		 *
-		 * @param bool $load True when the current post content has the shortcode.
+		 * @param bool $load True when the current post content has the block or the shortcode.
 		 */
 		if ( apply_filters( 'sp_ai_assistant_load_assets', $load ) ) {
 			self::enqueue();
@@ -106,21 +132,46 @@ class SP_AI_Assistant_Frontend {
 	}
 
 	/**
-	 * Button that opens the chat. Also enqueues the UI, for shortcodes outside post content.
+	 * Block output: a button that opens the chat, inside the block wrapper.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string
+	 */
+	public static function render_block( $attributes ) {
+		$label = isset( $attributes['label'] ) ? trim( wp_strip_all_tags( (string) $attributes['label'] ) ) : '';
+		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), self::render_button( $label ) );
+	}
+
+	/**
+	 * Shortcode output. Same button as the block.
 	 *
 	 * @param array|string $atts Shortcode attributes: label.
 	 * @return string
 	 */
 	public static function render_shortcode( $atts ) {
 		$atts = shortcode_atts(
-			array( 'label' => __( 'Start a conversation', 'scriptsandpixels-ai-assistant' ) ),
+			array( 'label' => '' ),
 			$atts,
 			self::SHORTCODE
 		);
+		return self::render_button( $atts['label'] );
+	}
+
+	/**
+	 * Button that opens the chat. Also enqueues the UI.
+	 *
+	 * @param string $label Button label. Blank uses the default.
+	 * @return string
+	 */
+	private static function render_button( $label ) {
+		$label = trim( wp_strip_all_tags( (string) $label ) );
+		if ( '' === $label ) {
+			$label = __( 'AI Assistant', 'scriptsandpixels-ai-assistant' );
+		}
 		self::enqueue();
 		return sprintf(
 			'<button type="button" class="wp-element-button spa-launch" data-sp-assistant-open>%s</button>',
-			esc_html( $atts['label'] )
+			esc_html( $label )
 		);
 	}
 

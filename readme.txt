@@ -44,7 +44,7 @@ On WordPress 7.0 or newer, an Anthropic key saved in Settings → Connectors is 
 1. Upload the plugin files to `/wp-content/plugins/scriptsandpixels-ai-assistant`, or install it from the Plugins screen.
 2. Activate the plugin through the Plugins screen.
 3. Open Inquiries → Settings. Set the follow-up name, topics, and knowledge. Leave the provider on Mock, or choose Anthropic and save an API key.
-4. Add the shortcode `[sp_ai_assistant]` to a page. It prints a button that opens the chat. Use `[sp_ai_assistant label="Chat with us"]` for a different label.
+4. Edit a page and insert the **Scripts + Pixels AI Assistant** block. It prints a button that opens the chat. Change the button label in the block. Pages that already use the `[sp_ai_assistant]` shortcode keep working.
 
 == Frequently Asked Questions ==
 

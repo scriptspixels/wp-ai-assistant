@@ -32,6 +32,7 @@ cp "$PLUGIN_DIR/readme.txt" "$BUILD_DIR/$PLUGIN_NAME/"
 cp "$PLUGIN_DIR/LICENSE" "$BUILD_DIR/$PLUGIN_NAME/"
 
 cp -r "$PLUGIN_DIR/includes" "$BUILD_DIR/$PLUGIN_NAME/"
+cp -r "$PLUGIN_DIR/blocks" "$BUILD_DIR/$PLUGIN_NAME/"
 cp -r "$PLUGIN_DIR/assets" "$BUILD_DIR/$PLUGIN_NAME/"
 cp -r "$PLUGIN_DIR/knowledge" "$BUILD_DIR/$PLUGIN_NAME/"
 cp -r "$PLUGIN_DIR/languages" "$BUILD_DIR/$PLUGIN_NAME/"
