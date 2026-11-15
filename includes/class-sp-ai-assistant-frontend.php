@@ -144,6 +144,9 @@ class SP_AI_Assistant_Frontend {
 			array(
 				'restUrl'     => esc_url_raw( rest_url( SP_AI_Assistant_Rest::NAMESPACE . '/' ) ),
 				'contactName' => SP_AI_Assistant_Config::contact_name(),
+				'title'       => SP_AI_Assistant_Config::title(),
+				'subtitle'    => SP_AI_Assistant_Config::subtitle(),
+				'description' => SP_AI_Assistant_Config::description(),
 				'iconsUrl'    => SP_AI_ASSISTANT_URL . 'assets/assistant/icons/',
 				'topics'      => $topics,
 			)

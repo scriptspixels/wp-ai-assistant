@@ -17,6 +17,9 @@ const ICON = {
 export function createUI( { root, store, conversation, config } ) {
 	const icon = ( name ) => `${ config.iconsUrl }${ name }`;
 	const person = config.contactName || 'Scripts + Pixels';
+	const title = config.title || 'AI Assistant';
+	const subtitle = config.subtitle || 'Ask a question';
+	const description = config.description || 'Ask a question or tell me what you need. I can answer questions and help you put together an inquiry.';
 	let lastFocus = null;
 	let renderedIds = new Set();
 	let recordingText = '';
@@ -28,17 +31,17 @@ export function createUI( { root, store, conversation, config } ) {
 	<div class="spa" role="dialog" aria-modal="true" aria-labelledby="spa-title" aria-describedby="spa-desc" hidden>
 		<div class="spa__scroll">
 			<div class="spa__layout">
-				<button type="button" class="spa__back" data-action="close"><img src="${ icon( 'back.svg' ) }" alt="" width="24" height="24"><span>Back to contact</span></button>
+				<button type="button" class="spa__back" data-action="close"><img src="${ icon( 'back.svg' ) }" alt="" width="24" height="24"><span>Back</span></button>
 				<div class="spa__main">
 					<header class="spa__intro">
-						<h2 class="spa__title" id="spa-title">S+P Assistant</h2>
-						<p class="spa__desc" id="spa-desc">Ask me about Scripts + Pixels, our plugins or tell me what you’re working on. I can answer questions, help with support, and put together a project brief when needed.</p>
+						<h2 class="spa__title" id="spa-title">${ esc( title ) }</h2>
+						<p class="spa__desc" id="spa-desc">${ esc( description ) }</p>
 					</header>
-					<section class="spa__panel" data-tone="default" aria-label="S+P Assistant">
+					<section class="spa__panel" data-tone="default" aria-label="${ esc( title ) }">
 						<div class="spa__head">
 							<div class="spa__brand">
 								<span class="spa__brand-icon"><img src="${ icon( 'sparkle-lg.svg' ) }" alt="" width="55" height="55"></span>
-								<span class="spa__brand-text"><span class="spa__brand-name">S+P Assistant</span><span class="spa__brand-sub">AI project guide</span></span>
+								<span class="spa__brand-text"><span class="spa__brand-name">${ esc( title ) }</span><span class="spa__brand-sub">${ esc( subtitle ) }</span></span>
 							</div>
 							<div class="spa__head-actions">
 								<button type="button" class="spa__icon-btn" data-action="reset" aria-label="Restart conversation" title="Restart conversation"><img src="${ icon( 'restart.svg' ) }" alt="" width="24" height="24"></button>

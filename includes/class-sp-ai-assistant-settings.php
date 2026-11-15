@@ -104,6 +104,9 @@ class SP_AI_Assistant_Settings {
 		add_settings_field( 'notify_email', __( 'Send inquiries to', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_notify_email_field' ), self::PAGE, 'notifications', array( 'label_for' => 'sp-ai-assistant-notify-email' ) );
 
 		add_settings_section( 'content', __( 'Assistant content', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_content_section' ), self::PAGE );
+		add_settings_field( 'title', __( 'Title', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_title_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-title' ) );
+		add_settings_field( 'subtitle', __( 'Sub-header', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_subtitle_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-subtitle' ) );
+		add_settings_field( 'description', __( 'Description', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_description_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-description' ) );
 		add_settings_field( 'contact_name', __( 'Follow-up name', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_contact_name_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-contact-name' ) );
 		add_settings_field( 'topics', __( 'Topics', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_topics_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-topics' ) );
 		add_settings_field( 'knowledge', __( 'Knowledge', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_knowledge_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-knowledge' ) );
@@ -144,6 +147,16 @@ class SP_AI_Assistant_Settings {
 
 		if ( isset( $input['contact_name'] ) ) {
 			$saved['contact_name'] = mb_substr( sanitize_text_field( (string) $input['contact_name'] ), 0, self::NAME_MAX );
+		}
+
+		foreach ( array( 'title', 'subtitle' ) as $field ) {
+			if ( isset( $input[ $field ] ) ) {
+				$saved[ $field ] = mb_substr( sanitize_text_field( (string) $input[ $field ] ), 0, self::NAME_MAX );
+			}
+		}
+
+		if ( isset( $input['description'] ) ) {
+			$saved['description'] = mb_substr( sanitize_text_field( (string) $input['description'] ), 0, self::MESSAGE_MAX );
 		}
 
 		if ( isset( $input['knowledge'] ) ) {
@@ -368,6 +381,50 @@ class SP_AI_Assistant_Settings {
 	 */
 	public static function render_content_section() {
 		echo '<p>' . esc_html__( 'What the assistant says about you. Blank fields use the default shown in grey.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+	}
+
+	/**
+	 * Chat title.
+	 */
+	public static function render_title_field() {
+		self::render_text_setting( 'title', 'sp-ai-assistant-title', SP_AI_Assistant_Config::default_title(), self::NAME_MAX );
+		echo '<p class="description">' . esc_html__( 'Shown beside the chat and in the card header.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+	}
+
+	/**
+	 * Card sub-header.
+	 */
+	public static function render_subtitle_field() {
+		self::render_text_setting( 'subtitle', 'sp-ai-assistant-subtitle', SP_AI_Assistant_Config::default_subtitle(), self::NAME_MAX );
+		echo '<p class="description">' . esc_html__( 'The line under the title inside the card.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+	}
+
+	/**
+	 * Intro paragraph.
+	 */
+	public static function render_description_field() {
+		self::render_text_setting( 'description', 'sp-ai-assistant-description', SP_AI_Assistant_Config::default_description(), self::MESSAGE_MAX );
+		echo '<p class="description">' . esc_html__( 'The paragraph beside the chat.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+	}
+
+	/**
+	 * One-line setting with the default as its placeholder.
+	 *
+	 * @param string $field       Setting key.
+	 * @param string $id          Input ID.
+	 * @param string $placeholder Default text.
+	 * @param int    $max         Max characters.
+	 */
+	private static function render_text_setting( $field, $id, $placeholder, $max ) {
+		printf(
+			'<input type="text" id="%s" class="large-text" name="%s[%s]" value="%s" placeholder="%s" maxlength="%d" />',
+			esc_attr( $id ),
+			esc_attr( SP_AI_Assistant_Config::OPTION ),
+			esc_attr( $field ),
+			esc_attr( (string) SP_AI_Assistant_Config::settings()[ $field ] ),
+			esc_attr( $placeholder ),
+			(int) $max
+		);
 	}
 
 	/**

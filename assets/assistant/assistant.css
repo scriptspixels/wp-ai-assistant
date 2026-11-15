@@ -12,17 +12,17 @@
 }
 
 :root {
-	--spa-bg: #0d122a;
-	--spa-panel: #040922;
-	--spa-card: #1c2139;
-	--spa-card-border: rgba(47, 56, 74, 0.55);
-	--spa-bubble: #252b45;
-	--spa-dl: #141a33;
+	--spa-bg: #141414;
+	--spa-panel: #000;
+	--spa-card: #1c1c1c;
+	--spa-card-border: rgba(255, 255, 255, 0.14);
+	--spa-bubble: #2a2a2a;
+	--spa-dl: #161616;
 	--spa-text: #fff;
 	--spa-text-70: rgba(255, 255, 255, 0.7);
-	--spa-muted: #9c9ea4;
-	--spa-accent: #becaff;
-	--spa-glow: rgba(112, 143, 255, 0.3);
+	--spa-muted: #a3a3a3;
+	--spa-accent: #e5e5e5;
+	--spa-glow: rgba(255, 255, 255, 0.2);
 	--spa-display: 'Noto Sans Display', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
 	--spa-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
 	--spa-mono: 'Inconsolata', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -31,9 +31,9 @@
 
 /* Registered so tone changes interpolate (outline + glow cross-fade) and the busy glow can
  * fade in/out around its pulse. Unsupported browsers just switch instantly. */
-@property --spa-tone { syntax: "<color>"; inherits: true; initial-value: #becaff; }
-@property --spa-tone-glow { syntax: "<color>"; inherits: true; initial-value: rgba(112, 143, 255, 0.3); }
-@property --spa-mglow { syntax: "<color>"; inherits: true; initial-value: rgba(58, 101, 255, 0.38); }
+@property --spa-tone { syntax: "<color>"; inherits: true; initial-value: #e5e5e5; }
+@property --spa-tone-glow { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.2); }
+@property --spa-mglow { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.24); }
 @property --spa-busy { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --spa-pulse { syntax: "<number>"; inherits: false; initial-value: 0.55; }
 @property --sp-orbit { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -66,7 +66,7 @@
 	position: fixed;
 	inset: 0;
 	z-index: 100000;
-	background: var(--spa-bg);
+	background: rgb(0 0 0 / 0.925);
 	color: var(--spa-text);
 	font-family: var(--spa-sans);
 	-webkit-font-smoothing: antialiased;
@@ -127,7 +127,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;
-	width: 130px;
+	width: auto;
 	padding: 0;
 	border: 0;
 	background: none;
@@ -188,12 +188,11 @@
 	/* 728px as designed; title + intro above it take 192px. */
 	--spa-room: calc(100dvh - var(--spa-pad, 170px) - var(--spa-intro, 192px) - 32px);
 	height: clamp(540px, var(--spa-room), 728px);
-	background: var(--spa-panel);
+	background: #000;
 	/* Stroke drawn outside the 580px frame without shifting the content, as in Figma. */
 	outline: 2px solid var(--spa-tone);
 	outline-offset: 0;
 	border-radius: 12px;
-	filter: drop-shadow(0 0 40.45px var(--spa-tone-glow));
 	transition:
 		--spa-tone 700ms var(--spa-ease),
 		--spa-tone-glow 700ms var(--spa-ease),
@@ -218,10 +217,6 @@
 	inset: 0;
 	border-radius: inherit;
 	pointer-events: none;
-	box-shadow:
-		0 0 8px 1px color-mix(in srgb, var(--spa-tone) 55%, transparent),
-		0 0 18px 3px var(--spa-tone-glow),
-		0 0 32px 5px var(--spa-tone-glow);
 	opacity: calc(var(--spa-busy) * var(--spa-pulse));
 }
 
@@ -303,11 +298,11 @@
 	width: 48.6px;
 	height: 48.6px;
 	border-radius: 8px;
-	background: var(--spa-panel);
+	background: transparent;
 }
 
 .spa__panel[data-view="welcome"] .spa__brand-icon {
-	background: var(--spa-bg);
+	background: transparent;
 }
 
 .spa__brand-icon img {
@@ -457,8 +452,8 @@
 }
 
 .spa__topic:hover {
-	border-color: rgba(190, 202, 255, 0.55);
-	background: #222844;
+	border-color: rgba(255, 255, 255, 0.45);
+	background: #2a2a2a;
 }
 
 .spa__topic:active {
@@ -679,9 +674,9 @@
 	display: none;
 }
 
-.spa__mic { background: #191d31; }
-.spa__mic:hover { background: #262b45; }
-.spa__send { background: #f3f5ff; }
+.spa__mic { background: #1a1a1a; }
+.spa__mic:hover { background: #2a2a2a; }
+.spa__send { background: #f4f4f4; }
 .spa__send:active:not(:disabled) { transform: scale(0.94); }
 .spa__send:disabled { opacity: 0.5; cursor: default; }
 
@@ -740,7 +735,7 @@
 }
 
 .spa__rec-btn:hover { background: rgba(255, 255, 255, 0.08); }
-.spa .spa__rec-send { background: #f3f5ff; }
+.spa .spa__rec-send { background: #f4f4f4; }
 
 .spa__wave {
 	flex: 1;
@@ -846,7 +841,7 @@
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
-	background: rgb(4 9 34 / 0.9);
+	background: rgb(0 0 0 / 0.9);
 	color: #fff;
 	transform: translateX(-50%);
 	cursor: pointer;
@@ -976,7 +971,7 @@
 .spa__btn--solid {
 	border: 1px solid #fff;
 	background: #fff;
-	color: #050c2e !important;
+	color: #111 !important;
 }
 
 .spa__btn--solid:hover:not(:disabled) {
@@ -1097,7 +1092,7 @@
 
 @media (max-width: 767px) {
 	.spa {
-		background: var(--spa-panel);
+		background: #000;
 	}
 
 	.spa__scroll {
@@ -1121,11 +1116,11 @@
 		height: 100%;
 	}
 
-	/* Mobile frames: #0d122a sheet; the tinted inner glow only shows while it pulses. */
+	/* Mobile sheet. The tinted inner glow only shows while it pulses. */
 	.spa__panel,
 	.spa__panel[data-view="welcome"],
 	.spa__panel[data-view="chat"] {
-		--spa-mglow: rgba(58, 101, 255, 0.38);
+		--spa-mglow: rgba(255, 255, 255, 0.24);
 		height: 100%;
 		min-height: 0;
 		max-height: none;
@@ -1133,7 +1128,7 @@
 		outline: 0;
 		border-radius: 0;
 		filter: none;
-		background: var(--spa-bg);
+		background: #000;
 	}
 
 	/* Glow inside the chat area only (between the header and the footer). */
@@ -1187,7 +1182,7 @@
 		width: 29px;
 		height: 29px;
 		border-radius: 4.774px;
-		background: var(--spa-bg);
+		background: transparent;
 	}
 
 	.spa__brand-icon img {
@@ -1207,7 +1202,7 @@
 	.spa__rule {
 		width: 100%;
 		margin: 0;
-		border-top-color: #2f384a;
+		border-top-color: #333;
 	}
 
 	.spa__body,
@@ -1493,7 +1488,7 @@
 	border: 2.5px solid var(--spa-accent);
 	border-radius: 6px;
 	background: transparent;
-	box-shadow: 0 0 11px rgb(112 143 255 / var(--sp-halo));
+	box-shadow: 0 0 11px rgb(255 255 255 / var(--sp-halo));
 	font-family: var(--spa-display);
 	font-weight: 500;
 	font-size: 18px;
@@ -1519,20 +1514,20 @@
 		conic-gradient(
 			from var(--sp-orbit),
 			transparent 0deg,
-			rgba(112, 143, 255, 0.07) 30deg,
-			rgba(112, 143, 255, 0.16) 90deg,
-			rgba(112, 143, 255, 0.32) 145deg,
-			rgba(190, 202, 255, 0.55) 172deg,
+			rgba(255, 255, 255, 0.07) 30deg,
+			rgba(255, 255, 255, 0.16) 90deg,
+			rgba(255, 255, 255, 0.32) 145deg,
+			rgba(255, 255, 255, 0.55) 172deg,
 			transparent 180deg,
 			transparent 360deg
 		),
 		conic-gradient(
 			from calc(var(--sp-orbit) + 180deg),
 			transparent 0deg,
-			rgba(112, 143, 255, 0.07) 30deg,
-			rgba(112, 143, 255, 0.16) 90deg,
-			rgba(112, 143, 255, 0.32) 145deg,
-			rgba(190, 202, 255, 0.55) 172deg,
+			rgba(255, 255, 255, 0.07) 30deg,
+			rgba(255, 255, 255, 0.16) 90deg,
+			rgba(255, 255, 255, 0.32) 145deg,
+			rgba(255, 255, 255, 0.55) 172deg,
 			transparent 180deg,
 			transparent 360deg
 		);
@@ -1552,13 +1547,13 @@
 	z-index: -1;
 	inset: 0;
 	border-radius: inherit;
-	background: #0d122a;
+	background: #141414;
 	pointer-events: none;
 }
 
 .sp-contact-start:hover {
-	background: rgba(190, 202, 255, 0.08);
-	box-shadow: 0 0 18px #708fff;
+	background: rgba(255, 255, 255, 0.08);
+	box-shadow: 0 0 18px #fff;
 	transition: background-color 250ms var(--spa-ease), box-shadow 250ms var(--spa-ease);
 }
 
@@ -1659,7 +1654,7 @@
 	}
 
 	.sp-contact-start {
-		box-shadow: 0 0 11px rgb(112 143 255);
+		box-shadow: 0 0 11px #fff;
 	}
 
 	.sp-contact-start::before {

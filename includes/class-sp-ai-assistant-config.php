@@ -53,6 +53,9 @@ class SP_AI_Assistant_Config {
 				'model'             => '',
 				'notify_email'      => '',
 				'contact_name'      => '',
+				'title'             => '',
+				'subtitle'          => '',
+				'description'       => '',
 				'knowledge'         => '',
 				'topics'            => array(),
 				'off_topic_message' => '',
@@ -238,6 +241,73 @@ class SP_AI_Assistant_Config {
 	public static function contact_name() {
 		$name = trim( (string) self::settings()['contact_name'] );
 		return (string) apply_filters( 'sp_ai_assistant_contact_name', '' !== $name ? $name : self::site_name() );
+	}
+
+	/**
+	 * Heading shown beside the chat and in the card. Defaults to "AI Assistant".
+	 *
+	 * @return string
+	 */
+	public static function title() {
+		return self::text_setting( 'title', 'sp_ai_assistant_title', self::default_title() );
+	}
+
+	/**
+	 * Default heading.
+	 *
+	 * @return string
+	 */
+	public static function default_title() {
+		return __( 'AI Assistant', 'scriptsandpixels-ai-assistant' );
+	}
+
+	/**
+	 * Line under the heading inside the card.
+	 *
+	 * @return string
+	 */
+	public static function subtitle() {
+		return self::text_setting( 'subtitle', 'sp_ai_assistant_subtitle', self::default_subtitle() );
+	}
+
+	/**
+	 * Default sub-header.
+	 *
+	 * @return string
+	 */
+	public static function default_subtitle() {
+		return __( 'Ask a question', 'scriptsandpixels-ai-assistant' );
+	}
+
+	/**
+	 * Intro paragraph beside the chat.
+	 *
+	 * @return string
+	 */
+	public static function description() {
+		return self::text_setting( 'description', 'sp_ai_assistant_description', self::default_description() );
+	}
+
+	/**
+	 * Default intro paragraph.
+	 *
+	 * @return string
+	 */
+	public static function default_description() {
+		return __( 'Ask a question or tell me what you need. I can answer questions and help you put together an inquiry.', 'scriptsandpixels-ai-assistant' );
+	}
+
+	/**
+	 * A saved text setting, or its default when blank.
+	 *
+	 * @param string $key      Setting key.
+	 * @param string $filter   Filter name.
+	 * @param string $default  Default text.
+	 * @return string
+	 */
+	private static function text_setting( $key, $filter, $default ) {
+		$value = trim( (string) self::settings()[ $key ] );
+		return (string) apply_filters( $filter, '' !== $value ? $value : $default );
 	}
 
 	/**
