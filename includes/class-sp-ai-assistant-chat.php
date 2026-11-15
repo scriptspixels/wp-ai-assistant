@@ -280,7 +280,7 @@ class SP_AI_Assistant_Chat {
 
 	/**
 	 * Behavior rules from knowledge/system-prompt.md, then the site owner's facts from Settings,
-	 * with the contact name filled in.
+	 * with the site name, contact name, and topics filled in.
 	 *
 	 * @return string
 	 */
@@ -290,7 +290,17 @@ class SP_AI_Assistant_Chat {
 		if ( '' === $knowledge ) {
 			$knowledge = 'No facts have been provided. For any question about {contact_name}, say {contact_name} can answer it and offer to include it in the inquiry.';
 		}
-		return str_replace( '{contact_name}', SP_AI_Assistant_Config::contact_name(), $rules . "\n\n# Studio facts\n\n" . $knowledge );
+
+		$topics = array();
+		foreach ( SP_AI_Assistant_Briefs::topics() as $key => $label ) {
+			$topics[] = '- ' . $key . ': ' . $label;
+		}
+
+		return str_replace(
+			array( '{topics}', '{site_name}', '{contact_name}' ),
+			array( implode( "\n", $topics ), SP_AI_Assistant_Config::site_name(), SP_AI_Assistant_Config::contact_name() ),
+			$rules . "\n\n# Business facts\n\n" . $knowledge
+		);
 	}
 
 	/**
@@ -336,11 +346,11 @@ class SP_AI_Assistant_Chat {
 	 */
 	private static function schema() {
 		$fields = array(
-			'project'          => 'A short title for the request, a few words.',
-			'platform'         => 'Current platform, stack, tools, or the plugin in question.',
-			'direction'        => 'The goal or direction, or the type of plugin request.',
-			'integrations'     => 'Key integrations, AI provider, ad platforms, or WordPress/PHP versions.',
-			'timeline'         => 'When they want it live.',
+			'project'          => 'A short subject for the inquiry, a few words.',
+			'platform'         => 'The product, service, order, or current setup involved.',
+			'direction'        => 'What the visitor wants, or the type of request.',
+			'integrations'     => 'Related details such as other tools, versions, or requirements.',
+			'timeline'         => 'When they need it.',
 			'budget'           => 'Rough budget range, only if offered.',
 			'company'          => 'Company, organisation, or site name.',
 			'summary'          => 'Two or three neutral sentences summarising the request.',
@@ -388,7 +398,7 @@ class SP_AI_Assistant_Chat {
 				'readyForReview' => array( 'type' => 'boolean' ),
 				'inScope'        => array(
 					'type'        => 'boolean',
-					'description' => 'False only when the request is not about Scripts + Pixels or the visitor\'s project with the studio.',
+					'description' => 'False only when the request is not about this business or the visitor\'s question or request for it.',
 				),
 			),
 		);

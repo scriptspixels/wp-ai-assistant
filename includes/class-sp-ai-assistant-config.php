@@ -194,10 +194,9 @@ class SP_AI_Assistant_Config {
 	 */
 	public static function default_topics() {
 		return array(
-			'development' => __( 'Development project', 'sp-ai-assistant' ),
-			'automation'  => __( 'AI + automation', 'sp-ai-assistant' ),
-			'analytics'   => __( 'Analytics + MarTech', 'sp-ai-assistant' ),
-			'plugin'      => __( 'Plugin support', 'sp-ai-assistant' ),
+			'general' => __( 'General question', 'sp-ai-assistant' ),
+			'sales'   => __( 'Sales inquiry', 'sp-ai-assistant' ),
+			'support' => __( 'Support', 'sp-ai-assistant' ),
 		);
 	}
 
