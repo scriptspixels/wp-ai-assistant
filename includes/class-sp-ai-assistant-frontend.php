@@ -91,7 +91,7 @@ class SP_AI_Assistant_Frontend {
 				'@sp-assistant/' . $name,
 				$base . 'js/' . $name . '.js',
 				array_map( static fn( $dep ) => '@sp-assistant/' . $dep, $deps ),
-				SP_AI_ASSISTANT_VERSION
+				self::asset_version( 'assets/assistant/js/' . $name . '.js' )
 			);
 		}
 
@@ -99,10 +99,10 @@ class SP_AI_Assistant_Frontend {
 			self::MODULE,
 			$base . 'js/main.js',
 			array( '@sp-assistant/store', '@sp-assistant/conversation', '@sp-assistant/ui', '@sp-assistant/adapter' ),
-			SP_AI_ASSISTANT_VERSION
+			self::asset_version( 'assets/assistant/js/main.js' )
 		);
 
-		wp_register_style( self::STYLE, $base . 'assistant.css', array(), SP_AI_ASSISTANT_VERSION );
+		wp_register_style( self::STYLE, $base . 'assistant.css', array(), self::asset_version( 'assets/assistant/assistant.css' ) );
 	}
 
 	/**
@@ -121,6 +121,17 @@ class SP_AI_Assistant_Frontend {
 		if ( apply_filters( 'sp_ai_assistant_load_assets', $load ) ) {
 			self::enqueue();
 		}
+	}
+
+	/**
+	 * Cache-bust a plugin file when it changes. Falls back to the plugin version.
+	 *
+	 * @param string $relative Path relative to the plugin root.
+	 * @return string
+	 */
+	private static function asset_version( $relative ) {
+		$path = SP_AI_ASSISTANT_PATH . ltrim( $relative, '/' );
+		return file_exists( $path ) ? (string) filemtime( $path ) : SP_AI_ASSISTANT_VERSION;
 	}
 
 	/**

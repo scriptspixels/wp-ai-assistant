@@ -16,7 +16,8 @@ const ICON = {
 
 export function createUI( { root, store, conversation, config } ) {
 	const icon = ( name ) => `${ config.iconsUrl }${ name }`;
-	const person = config.contactName || 'Scripts + Pixels';
+	const person = String( config.contactName || '' ).trim();
+	const followUp = person || 'the site owner';
 	const title = config.title || 'AI Assistant';
 	const subtitle = config.subtitle || 'Ask a question';
 	const description = config.description || 'Ask a question or tell me what you need. I can answer questions and help you put together an inquiry.';
@@ -73,10 +74,8 @@ export function createUI( { root, store, conversation, config } ) {
 						</div>
 						</div>
 						<hr class="spa__rule">
-						<div class="spa__foot">
-							<span data-region="foot-note">Prefer a traditional form?</span>
-							<button type="button" class="spa__link" data-action="form" data-region="foot-form">Send a message</button>
-							<button type="button" class="spa__link" data-action="review" data-region="foot-review" hidden>Review and send</button>
+						<div class="spa__foot" hidden>
+							<button type="button" class="spa__link" data-action="review" data-region="foot-review">Review and send</button>
 						</div>
 						<div class="spa__dock" data-region="dock" hidden></div>
 						<div class="spa__sr" aria-live="polite" data-region="status"></div>
@@ -103,8 +102,7 @@ export function createUI( { root, store, conversation, config } ) {
 	const notice = $( '[data-region="notice"]' );
 	const statusRegion = $( '[data-region="status"]' );
 	const dock = $( '[data-region="dock"]' );
-	const footNote = $( '[data-region="foot-note"]' );
-	const footForm = $( '[data-region="foot-form"]' );
+	const foot = $( '.spa__foot' );
 	const footReview = $( '[data-region="foot-review"]' );
 	const recStatus = $( '[data-region="rec-status"]' );
 
@@ -190,7 +188,7 @@ export function createUI( { root, store, conversation, config } ) {
 		} );
 		let thinking = log.querySelector( '.spa__thinking' );
 		if ( state.busy === 'thinking' && ! thinking ) {
-			log.insertAdjacentHTML( 'beforeend', `<li class="spa__thinking" aria-hidden="true"><img src="${ icon( 'thinking.svg' ) }" alt="" width="24" height="24"><span>Thinking through your project…</span></li>` );
+			log.insertAdjacentHTML( 'beforeend', `<li class="spa__thinking" aria-hidden="true"><img src="${ icon( 'thinking.svg' ) }" alt="" width="24" height="24"><span>Thinking…</span></li>` );
 		} else if ( state.busy !== 'thinking' && thinking ) {
 			thinking.remove();
 		}
@@ -227,7 +225,7 @@ export function createUI( { root, store, conversation, config } ) {
 			<div class="spa__review-head"><p class="spa__eyebrow">Review</p><h3 class="spa__h3" tabindex="-1">Here's what I'll send ${ esc( person ) }</h3></div>
 			<dl class="spa__dl">${ rows.map( ( r ) => `<div><dt>${ esc( r.label ) }</dt><dd>${ esc( r.value ) }</dd></div>` ).join( '' ) }</dl>
 			${ state.brief.summary ? `<div class="spa__summary"><p class="spa__dt">Summary</p><p>${ esc( state.brief.summary ) }</p></div>` : '' }
-			<p class="spa__disclaimer">This brief goes straight to Scripts + Pixels. The assistant can’t commit to pricing, timelines or contractual terms — ${ esc( person ) } will follow up.</p>
+			<p class="spa__disclaimer">This inquiry is sent to ${ esc( followUp ) }. The assistant can’t commit to pricing, timelines, or contractual terms — ${ esc( followUp ) } will follow up.</p>
 		</div>`;
 	}
 
@@ -235,23 +233,23 @@ export function createUI( { root, store, conversation, config } ) {
 		const views = {
 			sent: {
 				icon: `<img src="${ icon( 'status-sent.svg' ) }" alt="" width="26" height="26">`,
-				title: `Brief has been sent to ${ person }`,
+				title: person ? `Inquiry sent to ${ person }` : 'Inquiry sent',
 				meta: state.submission && state.submission.ref ? `Sent · Ref ${ state.submission.ref }` : 'Sent',
 				text: state.submission && state.submission.emailCopyTo
-					? `I’ve emailed a copy to <a href="mailto:${ esc( state.submission.emailCopyTo ) }">${ esc( state.submission.emailCopyTo ) }</a>. ${ esc( person ) } replies to new briefs within 1–2 business days usually sooner.`
-					: `${ esc( person ) } replies to new briefs within 1–2 business days usually sooner.`,
+					? `A copy was emailed to <a href="mailto:${ esc( state.submission.emailCopyTo ) }">${ esc( state.submission.emailCopyTo ) }</a>. ${ esc( followUp ) } will follow up.`
+					: `${ esc( followUp ) } will follow up.`,
 				actions: '',
 			},
 			error: {
 				icon: `<img src="${ icon( 'error-x.svg' ) }" alt="" width="32" height="32">`,
-				title: `Brief couldn’t be sent to ${ person }`,
-				text: 'The assistant service didn’t respond. Your conversation and<br> brief are still here.',
+				title: person ? `Inquiry couldn’t be sent to ${ person }` : 'Inquiry couldn’t be sent',
+				text: 'The assistant didn’t respond. Your conversation and inquiry are still here.',
 				actions: true,
 			},
 			unavailable: {
 				icon: `<img src="${ icon( 'status-warning.svg' ) }" alt="" width="24" height="24">`,
 				title: 'Assistant unavailable',
-				text: 'The AI service isn’t responding right now. The traditional form reaches the same inbox.',
+				text: 'The assistant isn’t responding right now. Try again in a moment.',
 				actions: true,
 			},
 		};
@@ -261,7 +259,7 @@ export function createUI( { root, store, conversation, config } ) {
 			<h3 class="spa__status-title" tabindex="-1">${ esc( v.title ) }</h3>
 			${ v.meta ? `<p class="spa__status-meta">${ esc( v.meta ) }</p>` : '' }
 			<p class="spa__status-text">${ v.text }</p>
-			${ v.actions ? `<div class="spa__actions spa__actions--sm"><button type="button" class="spa__btn spa__btn--solid" data-action="retry">Try Again ${ ICON.arrow }</button><button type="button" class="spa__btn spa__btn--ghost" data-action="form">Use the form</button></div>` : '' }
+			${ v.actions ? `<div class="spa__actions spa__actions--sm"><button type="button" class="spa__btn spa__btn--solid" data-action="retry">Try Again ${ ICON.arrow }</button></div>` : '' }
 		</div>`;
 	}
 
@@ -297,7 +295,7 @@ export function createUI( { root, store, conversation, config } ) {
 			} );
 		}
 
-		// Review actions stay pinned; the traditional-form link is for the other steps.
+		// Review actions stay pinned. The footer only offers review once an inquiry can be sent.
 		if ( state.view === 'review' ) {
 			if ( viewChanged ) {
 				dock.innerHTML = reviewActions( state );
@@ -322,8 +320,7 @@ export function createUI( { root, store, conversation, config } ) {
 
 		const canSend = !!( state.brief.contact && String( state.brief.contact.email || '' ).trim() && String( state.brief.project || '' ).trim() );
 		const offerReview = state.view === 'chat' && canSend;
-		footNote.textContent = offerReview ? 'Done chatting?' : 'Prefer a traditional form?';
-		footForm.hidden = offerReview;
+		foot.hidden = ! offerReview;
 		footReview.hidden = ! offerReview;
 
 		// Announcements + focus on view changes.
@@ -465,10 +462,6 @@ export function createUI( { root, store, conversation, config } ) {
 				autoGrow();
 				requestAnimationFrame( () => input.focus( { preventScroll: true } ) );
 				statusRegion.textContent = 'Conversation restarted.';
-				break;
-			case 'form':
-				close();
-				document.dispatchEvent( new CustomEvent( 'sp-assistant:open-form' ) );
 				break;
 			case 'confirm':
 				conversation.confirm();

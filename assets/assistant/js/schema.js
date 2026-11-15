@@ -10,10 +10,9 @@ const ICONS = {
 };
 
 const DEFAULT_TOPICS = [
-	{ key: 'development', label: 'Development project' },
-	{ key: 'automation', label: 'AI + automation' },
-	{ key: 'analytics', label: 'Analytics + MarTech' },
-	{ key: 'plugin', label: 'Plugin support' },
+	{ key: 'general', label: 'General question' },
+	{ key: 'sales', label: 'Sales inquiry' },
+	{ key: 'support', label: 'Support' },
 ];
 
 /** Topics from the plugin's Settings ([ { key, label } ]), printed with the module data. */
@@ -35,7 +34,7 @@ export const TOPIC_KEYS = Object.keys( TOPICS );
 
 /** Review table rows, in order. Labels can vary by topic. */
 export const BRIEF_FIELDS = [
-	{ key: 'project', label: 'Project' },
+	{ key: 'project', label: 'Subject' },
 	{ key: 'platform', label: 'Platform', labels: { automation: 'Current tools', analytics: 'Current setup', plugin: 'Plugin' } },
 	{ key: 'direction', label: 'Direction', labels: { automation: 'Goal', analytics: 'Goal', plugin: 'Request type' } },
 	{ key: 'integrations', label: 'Integrations', labels: { automation: 'AI provider', analytics: 'Platforms', plugin: 'Environment' } },

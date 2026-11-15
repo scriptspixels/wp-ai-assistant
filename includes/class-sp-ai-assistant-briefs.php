@@ -50,7 +50,7 @@ class SP_AI_Assistant_Briefs {
 	}
 
 	/**
-	 * Save a confirmed brief. Title is "SP-{ID} — {project}"; content is the summary plus transcript.
+	 * Save a confirmed inquiry. Title is "AI-{ID} — {subject}"; content is the summary plus transcript.
 	 *
 	 * @param array       $brief         Sanitized brief (see SP_AI_Assistant_Rest::sanitize_brief()).
 	 * @param string|null $topic         Topic key.
@@ -305,13 +305,13 @@ class SP_AI_Assistant_Briefs {
 	}
 
 	/**
-	 * Reference shown to the visitor and in the inbox, e.g. SP-1042.
+	 * Reference shown to the visitor and in the inbox, e.g. AI-1042.
 	 *
 	 * @param int $post_id Brief ID.
 	 * @return string
 	 */
 	public static function ref( $post_id ) {
-		return 'SP-' . absint( $post_id );
+		return 'AI-' . absint( $post_id );
 	}
 
 	/**
