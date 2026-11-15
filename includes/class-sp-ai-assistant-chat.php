@@ -32,7 +32,7 @@ class SP_AI_Assistant_Chat {
 	 */
 	public static function reply( $message, array $state ) {
 		if ( ! SP_AI_Assistant_Config::is_ready() ) {
-			return new WP_Error( 'sp_ai_unavailable', __( 'The assistant is not configured.', 'sp-ai-assistant' ), array( 'status' => 503 ) );
+			return new WP_Error( 'sp_ai_unavailable', __( 'The assistant is not configured.', 'scriptsandpixels-ai-assistant' ), array( 'status' => 503 ) );
 		}
 
 		$provider = SP_AI_Assistant_Config::provider();
@@ -42,7 +42,7 @@ class SP_AI_Assistant_Chat {
 
 		$complete = self::provider_callback( $provider );
 		if ( ! $complete ) {
-			return new WP_Error( 'sp_ai_unavailable', __( 'This provider is not available yet.', 'sp-ai-assistant' ), array( 'status' => 503 ) );
+			return new WP_Error( 'sp_ai_unavailable', __( 'This provider is not available yet.', 'scriptsandpixels-ai-assistant' ), array( 'status' => 503 ) );
 		}
 
 		return self::model_reply( $state, $complete );
@@ -84,12 +84,12 @@ class SP_AI_Assistant_Chat {
 
 		for ( $attempt = 0; $attempt < 2; $attempt++ ) {
 			if ( ! SP_AI_Assistant_Limiter::allow_model_call() ) {
-				return new WP_Error( 'sp_ai_unavailable', __( 'The assistant is unavailable right now.', 'sp-ai-assistant' ), array( 'status' => 503 ) );
+				return new WP_Error( 'sp_ai_unavailable', __( 'The assistant is unavailable right now.', 'scriptsandpixels-ai-assistant' ), array( 'status' => 503 ) );
 			}
 
 			$output = call_user_func( $complete, $system, $context, $turns, self::schema() );
 			if ( ! is_array( $output ) && ! is_wp_error( $output ) ) {
-				return new WP_Error( 'sp_ai_provider_error', __( 'The assistant is unavailable right now.', 'sp-ai-assistant' ), array( 'status' => 502 ) );
+				return new WP_Error( 'sp_ai_provider_error', __( 'The assistant is unavailable right now.', 'scriptsandpixels-ai-assistant' ), array( 'status' => 502 ) );
 			}
 			if ( is_wp_error( $output ) ) {
 				if ( empty( $output->get_error_data()['retryable'] ) ) {
@@ -104,7 +104,7 @@ class SP_AI_Assistant_Chat {
 			}
 		}
 
-		return new WP_Error( 'sp_ai_provider_error', __( 'The assistant is unavailable right now.', 'sp-ai-assistant' ), array( 'status' => 502 ) );
+		return new WP_Error( 'sp_ai_provider_error', __( 'The assistant is unavailable right now.', 'scriptsandpixels-ai-assistant' ), array( 'status' => 502 ) );
 	}
 
 	/**
@@ -147,7 +147,7 @@ class SP_AI_Assistant_Chat {
 			$messages      = array(
 				sprintf(
 					/* translators: %s: name of the person who follows up. */
-					__( 'Before I put your inquiry together, what name and email should %s reply to?', 'sp-ai-assistant' ),
+					__( 'Before I put your inquiry together, what name and email should %s reply to?', 'scriptsandpixels-ai-assistant' ),
 					SP_AI_Assistant_Config::contact_name()
 				),
 			);
@@ -158,7 +158,7 @@ class SP_AI_Assistant_Chat {
 			if ( $known_topic ) {
 				$patch['project'] = SP_AI_Assistant_Briefs::topics()[ $known_topic ];
 			} elseif ( $stopping ) {
-				$patch['project'] = __( 'Inquiry', 'sp-ai-assistant' );
+				$patch['project'] = __( 'Inquiry', 'scriptsandpixels-ai-assistant' );
 			} else {
 				$ready = false;
 			}

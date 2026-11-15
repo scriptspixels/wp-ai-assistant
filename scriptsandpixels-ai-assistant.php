@@ -1,14 +1,18 @@
 <?php
 /**
  * Plugin Name: Scripts + Pixels AI Assistant
- * Description: Backend for the S+P Assistant on the homepage: model replies and saved project briefs.
+ * Description: A chat assistant that answers visitor questions and emails you confirmed inquiries.
  * Version: 0.1.0
  * Requires at least: 6.8
  * Requires PHP: 7.4
- * Author: Scripts + Pixels
- * Text Domain: sp-ai-assistant
+ * Author: Scripts + Pixels Studio
+ * Author URI: https://scriptsandpixels.studio
+ * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: scriptsandpixels-ai-assistant
+ * Domain Path: /languages
  *
- * @package sp-ai-assistant
+ * @package scriptsandpixels-ai-assistant
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

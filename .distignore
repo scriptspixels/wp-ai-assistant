@@ -1,0 +1,24 @@
+# Excluded from the WordPress.org plugin zip. Not the SVN assets/ folder.
+wp-assets/
+
+.git
+.gitignore
+.distignore
+.gitattributes
+SVN-UPLOAD.md
+HANDOFF.md
+
+build-wp-org.sh
+build/
+build-wp-org/
+*.zip
+*.tar.gz
+
+.DS_Store
+*.log
+*.bak
+node_modules/
+vendor/
+
+assets/assistant/README.md
+assets/assistant/BACKEND-SPEC.md

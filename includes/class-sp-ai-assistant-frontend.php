@@ -113,7 +113,7 @@ class SP_AI_Assistant_Frontend {
 	 */
 	public static function render_shortcode( $atts ) {
 		$atts = shortcode_atts(
-			array( 'label' => __( 'Start a conversation', 'sp-ai-assistant' ) ),
+			array( 'label' => __( 'Start a conversation', 'scriptsandpixels-ai-assistant' ) ),
 			$atts,
 			self::SHORTCODE
 		);

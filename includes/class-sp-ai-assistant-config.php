@@ -77,7 +77,7 @@ class SP_AI_Assistant_Config {
 	 * @return array
 	 */
 	public static function providers() {
-		$mock = __( 'Mock (scripted demo, no external calls)', 'sp-ai-assistant' );
+		$mock = __( 'Mock (scripted demo, no external calls)', 'scriptsandpixels-ai-assistant' );
 
 		/**
 		 * Providers offered on the settings screen. An add-on that adds one here should also
@@ -89,7 +89,7 @@ class SP_AI_Assistant_Config {
 			'sp_ai_assistant_providers',
 			array(
 				'mock'      => $mock,
-				'anthropic' => __( 'Anthropic (Claude)', 'sp-ai-assistant' ),
+				'anthropic' => __( 'Anthropic (Claude)', 'scriptsandpixels-ai-assistant' ),
 			)
 		);
 		$providers = is_array( $providers ) ? array_map( 'strval', $providers ) : array();
@@ -268,9 +268,9 @@ class SP_AI_Assistant_Config {
 	 */
 	public static function default_topics() {
 		return array(
-			'general' => __( 'General question', 'sp-ai-assistant' ),
-			'sales'   => __( 'Sales inquiry', 'sp-ai-assistant' ),
-			'support' => __( 'Support', 'sp-ai-assistant' ),
+			'general' => __( 'General question', 'scriptsandpixels-ai-assistant' ),
+			'sales'   => __( 'Sales inquiry', 'scriptsandpixels-ai-assistant' ),
+			'support' => __( 'Support', 'scriptsandpixels-ai-assistant' ),
 		);
 	}
 
@@ -292,7 +292,7 @@ class SP_AI_Assistant_Config {
 	public static function default_off_topic_message() {
 		return sprintf(
 			/* translators: %s: name of the person or business who follows up. */
-			__( 'I can only help with questions for %s. What can I help you with?', 'sp-ai-assistant' ),
+			__( 'I can only help with questions for %s. What can I help you with?', 'scriptsandpixels-ai-assistant' ),
 			self::contact_name()
 		);
 	}
@@ -315,7 +315,7 @@ class SP_AI_Assistant_Config {
 	public static function default_forbidden_message() {
 		return sprintf(
 			/* translators: %s: site title. */
-			__( 'This assistant can only be used on %s.', 'sp-ai-assistant' ),
+			__( 'This assistant can only be used on %s.', 'scriptsandpixels-ai-assistant' ),
 			self::site_name()
 		);
 	}

@@ -108,7 +108,7 @@ class SP_AI_Assistant_Provider_Anthropic {
 	private static function error( $retryable ) {
 		return new WP_Error(
 			'sp_ai_provider_error',
-			__( 'The assistant is unavailable right now.', 'sp-ai-assistant' ),
+			__( 'The assistant is unavailable right now.', 'scriptsandpixels-ai-assistant' ),
 			array(
 				'status'    => 502,
 				'retryable' => $retryable,
