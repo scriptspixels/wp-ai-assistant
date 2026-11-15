@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'SP_AI_ASSISTANT_VERSION', '0.1.0' );
 define( 'SP_AI_ASSISTANT_FILE', __FILE__ );
 define( 'SP_AI_ASSISTANT_PATH', plugin_dir_path( __FILE__ ) );
+define( 'SP_AI_ASSISTANT_URL', plugin_dir_url( __FILE__ ) );
 
 require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-config.php';
 require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-briefs.php';
@@ -28,10 +29,12 @@ require_once SP_AI_ASSISTANT_PATH . 'includes/providers/class-sp-ai-assistant-pr
 require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-chat.php';
 require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-rest.php';
 require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-settings.php';
+require_once SP_AI_ASSISTANT_PATH . 'includes/class-sp-ai-assistant-frontend.php';
 
 SP_AI_Assistant_Briefs::init();
 SP_AI_Assistant_Rest::init();
 SP_AI_Assistant_Settings::init();
+SP_AI_Assistant_Frontend::init();
 
 /**
  * Register the post type before flushing so the admin screens work right after activation.

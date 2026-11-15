@@ -2,12 +2,34 @@
  * Shared definitions: topics (welcome cards) and brief fields (review table).
  */
 
-export const TOPICS = {
-	development: { label: 'Development project', icon: 'topic-dev.svg' },
-	automation: { label: 'AI + automation', icon: 'topic-ai.svg' },
-	analytics: { label: 'Analytics + MarTech', icon: 'topic-analytics.svg' },
-	plugin: { label: 'Plugin support', icon: 'topic-plugin.svg' },
+const ICONS = {
+	development: 'topic-dev.svg',
+	automation: 'topic-ai.svg',
+	analytics: 'topic-analytics.svg',
+	plugin: 'topic-plugin.svg',
 };
+
+const DEFAULT_TOPICS = [
+	{ key: 'development', label: 'Development project' },
+	{ key: 'automation', label: 'AI + automation' },
+	{ key: 'analytics', label: 'Analytics + MarTech' },
+	{ key: 'plugin', label: 'Plugin support' },
+];
+
+/** Topics from the plugin's Settings ([ { key, label } ]), printed with the module data. */
+function configTopics() {
+	const el = document.getElementById( 'wp-script-module-data-sp-assistant' );
+	try {
+		const topics = el ? JSON.parse( el.textContent ).topics : null;
+		return Array.isArray( topics ) && topics.length ? topics : DEFAULT_TOPICS;
+	} catch ( e ) {
+		return DEFAULT_TOPICS;
+	}
+}
+
+export const TOPICS = Object.fromEntries(
+	configTopics().map( ( t ) => [ String( t.key ), { label: String( t.label ), icon: ICONS[ t.key ] || 'sparkle-msg.svg' } ] )
+);
 
 export const TOPIC_KEYS = Object.keys( TOPICS );
 
