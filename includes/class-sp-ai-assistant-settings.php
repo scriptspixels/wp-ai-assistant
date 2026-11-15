@@ -308,6 +308,12 @@ class SP_AI_Assistant_Settings {
 			esc_attr( SP_AI_Assistant_Config::KEY_OPTION )
 		);
 
+		$connectors_link = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( 'options-connectors.php' ) ),
+			esc_html__( 'Settings → Connectors', 'sp-ai-assistant' )
+		);
+
 		if ( 'option' === $source ) {
 			echo '<p class="description">' . esc_html__( 'A key is saved. Leave this blank to keep it.', 'sp-ai-assistant' ) . '</p>';
 			printf(
@@ -315,6 +321,24 @@ class SP_AI_Assistant_Settings {
 				esc_attr( SP_AI_Assistant_Config::KEY_OPTION ),
 				esc_html__( 'Remove the saved key', 'sp-ai-assistant' )
 			);
+		} elseif ( 'connector' === $source ) {
+			echo '<p class="description">' . wp_kses(
+				sprintf(
+					/* translators: %s: link to the Connectors screen. */
+					__( 'Using the Anthropic key from %s. Enter a key here only to use a different one.', 'sp-ai-assistant' ),
+					$connectors_link
+				),
+				self::link_tags()
+			) . '</p>';
+		} elseif ( SP_AI_Assistant_Config::has_connectors() ) {
+			echo '<p class="description">' . wp_kses(
+				sprintf(
+					/* translators: %s: link to the Connectors screen. */
+					__( 'No key is saved. Add one here or in %s. The assistant will not call Anthropic until one is.', 'sp-ai-assistant' ),
+					$connectors_link
+				),
+				self::link_tags()
+			) . '</p>';
 		} else {
 			echo '<p class="description">' . esc_html__( 'No key is saved. The assistant will not call Anthropic until one is.', 'sp-ai-assistant' ) . '</p>';
 		}
