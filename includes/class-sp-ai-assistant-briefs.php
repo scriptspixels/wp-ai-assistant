@@ -179,8 +179,8 @@ class SP_AI_Assistant_Briefs {
 				'labels'              => array(
 					'name'               => __( 'Inquiries', 'scriptsandpixels-ai-assistant' ),
 					'singular_name'      => __( 'Inquiry', 'scriptsandpixels-ai-assistant' ),
-					'menu_name'          => __( 'Inquiries', 'scriptsandpixels-ai-assistant' ),
-					'all_items'          => __( 'All Inquiries', 'scriptsandpixels-ai-assistant' ),
+					'menu_name'          => __( 'AI Assistant', 'scriptsandpixels-ai-assistant' ),
+					'all_items'          => __( 'Inquiries', 'scriptsandpixels-ai-assistant' ),
 					'edit_item'          => __( 'Edit Inquiry', 'scriptsandpixels-ai-assistant' ),
 					'view_item'          => __( 'View Inquiry', 'scriptsandpixels-ai-assistant' ),
 					'search_items'       => __( 'Search Inquiries', 'scriptsandpixels-ai-assistant' ),

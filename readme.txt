@@ -14,7 +14,7 @@ A chat assistant that answers visitor questions and emails you confirmed inquiri
 
 Scripts + Pixels AI Assistant adds a chat window visitors open from a button. It answers questions about your business and helps the visitor put together a short inquiry. Nothing is saved or emailed until the visitor chooses Confirm & send.
 
-A fresh install uses a built-in scripted conversation. It runs entirely on your site and does not call an external service. To use a model, choose Anthropic under Inquiries → Settings and save an API key. The key stays on your server and is never shown again or sent to the browser.
+A fresh install uses a built-in scripted conversation. It runs entirely on your site and does not call an external service. To use a model, choose Anthropic under AI Assistant → Settings and save an API key. The key stays on your server and is never shown again or sent to the browser.
 
 = What visitors can do =
 
@@ -43,7 +43,7 @@ On WordPress 7.0 or newer, an Anthropic key saved in Settings → Connectors is 
 
 1. Upload the plugin files to `/wp-content/plugins/scriptsandpixels-ai-assistant`, or install it from the Plugins screen.
 2. Activate the plugin through the Plugins screen.
-3. Open Inquiries → Settings. Set the follow-up name, topics, and knowledge. Leave the provider on Mock, or choose Anthropic and save an API key.
+3. Open AI Assistant → Settings. Set the follow-up name, topics, and knowledge. Leave the provider on Mock, or choose Anthropic and save an API key.
 4. Edit a page and insert the **Scripts + Pixels AI Assistant** block. It prints a button that opens the chat. Change the button label in the block. Pages that already use the `[sp_ai_assistant]` shortcode keep working.
 
 == Frequently Asked Questions ==

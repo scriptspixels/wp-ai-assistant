@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings screen under Inquiries: provider, model, API key, notify email, and assistant content.
+ * Settings screen under AI Assistant: provider, model, API key, notify email, and assistant content.
  *
  * The API key field is write-only. It always renders empty, and the saved key is never printed,
  * sent to the browser, or exposed over REST. Values set by wp-config.php constants are shown as
