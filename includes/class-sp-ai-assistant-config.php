@@ -123,8 +123,8 @@ class SP_AI_Assistant_Config {
 	}
 
 	/**
-	 * Where the API key comes from: constant, environment, option, connector, or an empty string
-	 * when none is set.
+	 * Where the API key comes from: constant, environment, option, or an empty string when none
+	 * is set.
 	 *
 	 * @return string
 	 */
@@ -135,15 +135,12 @@ class SP_AI_Assistant_Config {
 		if ( false !== getenv( 'SP_AI_ASSISTANT_API_KEY' ) && '' !== getenv( 'SP_AI_ASSISTANT_API_KEY' ) ) {
 			return 'environment';
 		}
-		if ( '' !== (string) get_option( self::KEY_OPTION, '' ) ) {
-			return 'option';
-		}
-		return '' !== self::connector_api_key() ? 'connector' : '';
+		return '' !== (string) get_option( self::KEY_OPTION, '' ) ? 'option' : '';
 	}
 
 	/**
 	 * Provider API key from wp-config.php, the SP_AI_ASSISTANT_API_KEY environment variable,
-	 * the settings screen, or the Anthropic key in Settings > Connectors.
+	 * or the settings screen.
 	 *
 	 * @return string
 	 */
@@ -155,54 +152,8 @@ class SP_AI_Assistant_Config {
 				return (string) getenv( 'SP_AI_ASSISTANT_API_KEY' );
 			case 'option':
 				return (string) get_option( self::KEY_OPTION, '' );
-			case 'connector':
-				return self::connector_api_key();
 		}
 		return '';
-	}
-
-	/**
-	 * Whether this WordPress has the Connectors screen (7.0+).
-	 *
-	 * @return bool
-	 */
-	public static function has_connectors() {
-		return function_exists( 'wp_get_connector' ) && is_array( wp_get_connector( 'anthropic' ) );
-	}
-
-	/**
-	 * Anthropic key from WordPress core's Settings > Connectors, read the same way core does:
-	 * environment variable, then constant, then the saved option. Empty before WordPress 7.0.
-	 *
-	 * @return string
-	 */
-	public static function connector_api_key() {
-		if ( ! function_exists( 'wp_get_connector' ) ) {
-			return '';
-		}
-
-		$connector = wp_get_connector( 'anthropic' );
-		$auth      = is_array( $connector ) && is_array( $connector['authentication'] ?? null ) ? $connector['authentication'] : array();
-		if ( 'api_key' !== ( $auth['method'] ?? '' ) ) {
-			return '';
-		}
-
-		if ( ! empty( $auth['env_var_name'] ) ) {
-			$env = getenv( $auth['env_var_name'] );
-			if ( is_string( $env ) && '' !== $env ) {
-				return $env;
-			}
-		}
-
-		if ( ! empty( $auth['constant_name'] ) && defined( $auth['constant_name'] ) ) {
-			$constant = constant( $auth['constant_name'] );
-			if ( is_string( $constant ) && '' !== $constant ) {
-				return $constant;
-			}
-		}
-
-		$saved = ! empty( $auth['setting_name'] ) ? get_option( $auth['setting_name'], '' ) : '';
-		return is_string( $saved ) ? $saved : '';
 	}
 
 	/**

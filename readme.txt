@@ -37,8 +37,6 @@ When, and only when, the provider is set to Anthropic, each visitor message, the
 
 The Mock provider sends nothing to Anthropic.
 
-On WordPress 7.0 or newer, an Anthropic key saved in Settings → Connectors is used when this plugin has no key of its own. Choosing Anthropic in this plugin's settings is still required.
-
 == Installation ==
 
 1. Upload the plugin files to `/wp-content/plugins/scriptsandpixels-ai-assistant`, or install it from the Plugins screen.

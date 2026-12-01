@@ -26,9 +26,9 @@ class SP_AI_Assistant_Frontend {
 	const BLOCK = 'scriptsandpixels/ai-assistant';
 
 	/**
-	 * Entry module. Its ID also names the data tag the UI reads: wp-script-module-data-sp-assistant.
+	 * Entry module. Its ID also names the data tag the UI reads: wp-script-module-data-spaia-assistant.
 	 */
-	const MODULE = 'sp-assistant';
+	const MODULE = 'spaia-assistant';
 
 	const STYLE = 'sp-ai-assistant';
 
@@ -88,9 +88,9 @@ class SP_AI_Assistant_Frontend {
 		);
 		foreach ( $modules as $name => $deps ) {
 			wp_register_script_module(
-				'@sp-assistant/' . $name,
+				'@spaia/' . $name,
 				$base . 'js/' . $name . '.js',
-				array_map( static fn( $dep ) => '@sp-assistant/' . $dep, $deps ),
+				array_map( static fn( $dep ) => '@spaia/' . $dep, $deps ),
 				self::asset_version( 'assets/assistant/js/' . $name . '.js' )
 			);
 		}
@@ -98,7 +98,7 @@ class SP_AI_Assistant_Frontend {
 		wp_register_script_module(
 			self::MODULE,
 			$base . 'js/main.js',
-			array( '@sp-assistant/store', '@sp-assistant/conversation', '@sp-assistant/ui', '@sp-assistant/adapter' ),
+			array( '@spaia/store', '@spaia/conversation', '@spaia/ui', '@spaia/adapter' ),
 			self::asset_version( 'assets/assistant/js/main.js' )
 		);
 
@@ -187,7 +187,7 @@ class SP_AI_Assistant_Frontend {
 	}
 
 	/**
-	 * Config the UI reads from the wp-script-module-data-sp-assistant tag.
+	 * Config the UI reads from the wp-script-module-data-spaia-assistant tag.
 	 *
 	 * @param array $data Data from other filters.
 	 * @return array

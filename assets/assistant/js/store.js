@@ -19,7 +19,7 @@
  * }
  */
 
-import { emptyBrief } from '@sp-assistant/schema';
+import { emptyBrief } from '@spaia/schema';
 
 const STORAGE_KEY = 'sp-assistant:v1';
 

@@ -3,8 +3,8 @@
  * It updates the frontend-owned state and calls the adapter — the UI only renders.
  */
 
-import { getAdapter } from '@sp-assistant/adapter';
-import { TOPICS, emptyBrief } from '@sp-assistant/schema';
+import { getAdapter } from '@spaia/adapter';
+import { TOPICS, emptyBrief } from '@spaia/schema';
 
 let idCounter = 0;
 const newId = () => `m${ Date.now().toString( 36 ) }${ ( idCounter++ ).toString( 36 ) }`;

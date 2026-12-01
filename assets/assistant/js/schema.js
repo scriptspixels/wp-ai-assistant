@@ -17,7 +17,7 @@ const DEFAULT_TOPICS = [
 
 /** Topics from the plugin's Settings ([ { key, label } ]), printed with the module data. */
 function configTopics() {
-	const el = document.getElementById( 'wp-script-module-data-sp-assistant' );
+	const el = document.getElementById( 'wp-script-module-data-spaia-assistant' );
 	try {
 		const topics = el ? JSON.parse( el.textContent ).topics : null;
 		return Array.isArray( topics ) && topics.length ? topics : DEFAULT_TOPICS;

@@ -1,6 +1,6 @@
 <?php
 /**
- * Saved project briefs: the private sp_brief post type and its admin list.
+ * Saved inquiries: the private spaia_inquiry post type and its admin list.
  *
  * Briefs are created by the submit route, never from the admin screen.
  * Only administrators can see, edit, or delete them.
@@ -17,36 +17,93 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class SP_AI_Assistant_Briefs {
 
-	const POST_TYPE = 'sp_brief';
+	const POST_TYPE = 'spaia_inquiry';
+
+	/**
+	 * Post type and meta prefix used before 0.1.0 was submitted to WordPress.org.
+	 * Existing inquiries are moved to the current names once.
+	 */
+	const LEGACY_POST_TYPE = 'sp_brief';
+
+	const LEGACY_META_PREFIX = '_sp_';
+
+	const DB_VERSION_OPTION = 'sp_ai_assistant_db_version';
+
+	const DB_VERSION = 2;
 
 	const META_KEYS = array(
-		'_sp_status',
-		'_sp_topic',
-		'_sp_project',
-		'_sp_contact_first_name',
-		'_sp_contact_last_name',
-		'_sp_contact_email',
-		'_sp_company',
-		'_sp_platform',
-		'_sp_direction',
-		'_sp_integrations',
-		'_sp_timeline',
-		'_sp_budget',
-		'_sp_submission_id',
-		'_sp_email_status',
-		'_sp_model',
+		'_spaia_status',
+		'_spaia_topic',
+		'_spaia_project',
+		'_spaia_contact_first_name',
+		'_spaia_contact_last_name',
+		'_spaia_contact_email',
+		'_spaia_company',
+		'_spaia_platform',
+		'_spaia_direction',
+		'_spaia_integrations',
+		'_spaia_timeline',
+		'_spaia_budget',
+		'_spaia_submission_id',
+		'_spaia_email_status',
+		'_spaia_model',
 	);
 
 	/**
 	 * Hook everything up.
 	 */
 	public static function init() {
+		add_action( 'init', array( __CLASS__, 'maybe_migrate' ), 1 );
 		add_action( 'init', array( __CLASS__, 'register_post_type' ) );
 		add_action( 'init', array( __CLASS__, 'register_meta' ) );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'render_column' ), 10, 2 );
 		add_action( 'admin_notices', array( __CLASS__, 'config_notice' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'email_failed_notice' ) );
+	}
+
+	/**
+	 * Move inquiries saved under the old sp_brief post type and _sp_ meta keys to the current
+	 * names, and drop the old rate-limit transients. Runs once per site.
+	 */
+	public static function maybe_migrate() {
+		if ( (int) get_option( self::DB_VERSION_OPTION, 0 ) >= self::DB_VERSION ) {
+			return;
+		}
+
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update( $wpdb->posts, array( 'post_type' => self::POST_TYPE ), array( 'post_type' => self::LEGACY_POST_TYPE ) );
+
+		foreach ( self::META_KEYS as $key ) {
+			$legacy = self::LEGACY_META_PREFIX . substr( $key, strlen( '_spaia_' ) );
+			$wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id SET pm.meta_key = %s WHERE pm.meta_key = %s AND p.post_type = %s",
+					$key,
+					$legacy,
+					self::POST_TYPE
+				)
+			);
+		}
+
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( '_transient_sp_ai_' ) . '%',
+				$wpdb->esc_like( '_transient_timeout_sp_ai_' ) . '%'
+			)
+		);
+		// phpcs:enable
+
+		if ( function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_group' ) ) {
+			wp_cache_flush_group( 'posts' );
+			wp_cache_flush_group( 'post_meta' );
+		} else {
+			wp_cache_flush();
+		}
+		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
 	}
 
 	/**
@@ -72,20 +129,20 @@ class SP_AI_Assistant_Briefs {
 				'post_title'   => $brief['project'],
 				'post_content' => self::content( $brief['summary'], $messages ),
 				'meta_input'   => array(
-					'_sp_status'        => 'new',
-					'_sp_topic'         => (string) $topic,
-					'_sp_project'       => $brief['project'],
-					'_sp_contact_first_name' => $brief['contact']['first_name'],
-					'_sp_contact_last_name'  => $brief['contact']['last_name'],
-					'_sp_contact_email'      => $brief['contact']['email'],
-					'_sp_company'            => $brief['company'],
-					'_sp_platform'           => $brief['platform'],
-					'_sp_direction'          => $brief['direction'],
-					'_sp_integrations'       => $brief['integrations'],
-					'_sp_timeline'           => $brief['timeline'],
-					'_sp_budget'             => $brief['budget'],
-					'_sp_submission_id'      => $submission_id,
-					'_sp_model'              => 'mock' === SP_AI_Assistant_Config::provider() ? 'mock' : SP_AI_Assistant_Config::model(),
+					'_spaia_status'        => 'new',
+					'_spaia_topic'         => (string) $topic,
+					'_spaia_project'       => $brief['project'],
+					'_spaia_contact_first_name' => $brief['contact']['first_name'],
+					'_spaia_contact_last_name'  => $brief['contact']['last_name'],
+					'_spaia_contact_email'      => $brief['contact']['email'],
+					'_spaia_company'            => $brief['company'],
+					'_spaia_platform'           => $brief['platform'],
+					'_spaia_direction'          => $brief['direction'],
+					'_spaia_integrations'       => $brief['integrations'],
+					'_spaia_timeline'           => $brief['timeline'],
+					'_spaia_budget'             => $brief['budget'],
+					'_spaia_submission_id'      => $submission_id,
+					'_spaia_model'              => 'mock' === SP_AI_Assistant_Config::provider() ? 'mock' : SP_AI_Assistant_Config::model(),
 				),
 			),
 			true
@@ -121,7 +178,7 @@ class SP_AI_Assistant_Briefs {
 				'fields'           => 'ids',
 				'no_found_rows'    => true,
 				'suppress_filters' => true,
-				'meta_key'         => '_sp_submission_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_key'         => '_spaia_submission_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 				'meta_value'       => $submission_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			)
 		);
@@ -234,7 +291,7 @@ class SP_AI_Assistant_Briefs {
 					'type'              => 'string',
 					'single'            => true,
 					'show_in_rest'      => false,
-					'sanitize_callback' => '_sp_contact_email' === $key ? 'sanitize_email' : 'sanitize_text_field',
+					'sanitize_callback' => '_spaia_contact_email' === $key ? 'sanitize_email' : 'sanitize_text_field',
 					'auth_callback'     => static function () {
 						return current_user_can( 'manage_options' );
 					},
@@ -276,15 +333,15 @@ class SP_AI_Assistant_Briefs {
 				break;
 
 			case 'sp_first_name':
-				echo esc_html( get_post_meta( $post_id, '_sp_contact_first_name', true ) );
+				echo esc_html( get_post_meta( $post_id, '_spaia_contact_first_name', true ) );
 				break;
 
 			case 'sp_last_name':
-				echo esc_html( get_post_meta( $post_id, '_sp_contact_last_name', true ) );
+				echo esc_html( get_post_meta( $post_id, '_spaia_contact_last_name', true ) );
 				break;
 
 			case 'sp_email':
-				$email = get_post_meta( $post_id, '_sp_contact_email', true );
+				$email = get_post_meta( $post_id, '_spaia_contact_email', true );
 				if ( $email ) {
 					printf( '<a href="%s">%s</a>', esc_url( 'mailto:' . $email ), esc_html( $email ) );
 				}
@@ -292,13 +349,13 @@ class SP_AI_Assistant_Briefs {
 
 			case 'sp_topic':
 				$topics = self::topics();
-				$topic  = get_post_meta( $post_id, '_sp_topic', true );
+				$topic  = get_post_meta( $post_id, '_spaia_topic', true );
 				echo esc_html( $topics[ $topic ] ?? ( '' !== (string) $topic ? $topic : '—' ) );
 				break;
 
 			case 'sp_status':
 				$statuses = self::statuses();
-				$status   = get_post_meta( $post_id, '_sp_status', true );
+				$status   = get_post_meta( $post_id, '_spaia_status', true );
 				echo esc_html( $statuses[ $status ] ?? $statuses['new'] );
 				break;
 		}
@@ -321,7 +378,7 @@ class SP_AI_Assistant_Briefs {
 	 * @return string
 	 */
 	public static function contact_name( $post_id ) {
-		return trim( get_post_meta( $post_id, '_sp_contact_first_name', true ) . ' ' . get_post_meta( $post_id, '_sp_contact_last_name', true ) );
+		return trim( get_post_meta( $post_id, '_spaia_contact_first_name', true ) . ' ' . get_post_meta( $post_id, '_spaia_contact_last_name', true ) );
 	}
 
 	/**
@@ -361,7 +418,7 @@ class SP_AI_Assistant_Briefs {
 				'posts_per_page' => 20,
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
-				'meta_key'       => '_sp_email_status', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_key'       => '_spaia_email_status', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 				'meta_value'     => 'failed', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			)
 		);

@@ -8,7 +8,7 @@
  *   ?assistant=fast          no artificial "thinking" delay
  */
 
-import { TOPICS, TOPIC_KEYS } from '@sp-assistant/schema';
+import { TOPICS, TOPIC_KEYS } from '@spaia/schema';
 
 const params = new URLSearchParams( window.location.search );
 const DEMO = params.get( 'assistant' ) || '';

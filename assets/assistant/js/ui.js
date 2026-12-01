@@ -3,9 +3,9 @@
  * No response logic lives here.
  */
 
-import { TOPICS, TOPIC_KEYS, BRIEF_FIELDS, formatBriefValue } from '@sp-assistant/schema';
-import { createDictation } from '@sp-assistant/dictation';
-import { getAdapter } from '@sp-assistant/adapter';
+import { TOPICS, TOPIC_KEYS, BRIEF_FIELDS, formatBriefValue } from '@spaia/schema';
+import { createDictation } from '@spaia/dictation';
+import { getAdapter } from '@spaia/adapter';
 
 const esc = ( s ) => String( s == null ? '' : s ).replace( /[&<>"']/g, ( c ) => ( { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ c ] ) );
 const reducedMotion = () => window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;

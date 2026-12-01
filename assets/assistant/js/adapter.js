@@ -39,7 +39,7 @@
  *   contact = { name, email }
  */
 
-import { mockAdapter } from '@sp-assistant/mock';
+import { mockAdapter } from '@spaia/mock';
 
 let adapter = mockAdapter;
 

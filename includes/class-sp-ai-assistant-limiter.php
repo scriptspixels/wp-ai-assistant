@@ -144,11 +144,11 @@ class SP_AI_Assistant_Limiter {
 	private static function key( $name, $per_client ) {
 		$scope = 'site';
 		if ( $per_client ) {
-			$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+			$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 			$ip    = filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
 			$scope = substr( hash_hmac( 'sha256', $ip, wp_salt( 'auth' ) ), 0, 40 );
 		}
-		return 'sp_ai_' . $name . '_' . $scope;
+		return 'spaia_' . $name . '_' . $scope;
 	}
 
 	/**

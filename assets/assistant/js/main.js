@@ -3,13 +3,13 @@
  * window.SPAssistant.open() / .close() / .reset() / .getState().
  */
 
-import { createStore } from '@sp-assistant/store';
-import { createConversation } from '@sp-assistant/conversation';
-import { createUI } from '@sp-assistant/ui';
-import { setAdapter, createRestAdapter, AssistantUnavailableError } from '@sp-assistant/adapter';
+import { createStore } from '@spaia/store';
+import { createConversation } from '@spaia/conversation';
+import { createUI } from '@spaia/ui';
+import { setAdapter, createRestAdapter, AssistantUnavailableError } from '@spaia/adapter';
 
 function readConfig() {
-	const el = document.getElementById( 'wp-script-module-data-sp-assistant' );
+	const el = document.getElementById( 'wp-script-module-data-spaia-assistant' );
 	try {
 		return el ? JSON.parse( el.textContent ) : {};
 	} catch ( e ) {
