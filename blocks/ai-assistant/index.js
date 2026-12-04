@@ -15,7 +15,7 @@
 					type: 'button',
 					className: 'wp-element-button spa-launch',
 					value: props.attributes.label,
-					placeholder: __( 'AI Assistant', 'scriptsandpixels-ai-assistant' ),
+					placeholder: __( 'AI Assistant', 'scripts-pixels-ai-assistant' ),
 					disableLineBreaks: true,
 					onChange: function ( label ) {
 						props.setAttributes( { label: label } );

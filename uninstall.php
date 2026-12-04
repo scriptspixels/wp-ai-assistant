@@ -5,7 +5,7 @@
  * Removes the settings, the saved API key, and the rate-limit transients.
  * Saved inquiries (the spaia_inquiry posts) are kept.
  *
- * @package scriptsandpixels-ai-assistant
+ * @package scripts-pixels-ai-assistant
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

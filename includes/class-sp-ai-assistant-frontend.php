@@ -177,7 +177,7 @@ class SP_AI_Assistant_Frontend {
 	private static function render_button( $label ) {
 		$label = trim( wp_strip_all_tags( (string) $label ) );
 		if ( '' === $label ) {
-			$label = __( 'AI Assistant', 'scriptsandpixels-ai-assistant' );
+			$label = __( 'AI Assistant', 'scripts-pixels-ai-assistant' );
 		}
 		self::enqueue();
 		return sprintf(

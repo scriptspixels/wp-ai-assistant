@@ -80,7 +80,7 @@ class SP_AI_Assistant_Config {
 	 * @return array
 	 */
 	public static function providers() {
-		$mock = __( 'Mock (scripted demo, no external calls)', 'scriptsandpixels-ai-assistant' );
+		$mock = __( 'Mock (scripted demo, no external calls)', 'scripts-pixels-ai-assistant' );
 
 		/**
 		 * Providers offered on the settings screen. An add-on that adds one here should also
@@ -92,7 +92,7 @@ class SP_AI_Assistant_Config {
 			'sp_ai_assistant_providers',
 			array(
 				'mock'      => $mock,
-				'anthropic' => __( 'Anthropic (Claude)', 'scriptsandpixels-ai-assistant' ),
+				'anthropic' => __( 'Anthropic (Claude)', 'scripts-pixels-ai-assistant' ),
 			)
 		);
 		$providers = is_array( $providers ) ? array_map( 'strval', $providers ) : array();
@@ -209,7 +209,7 @@ class SP_AI_Assistant_Config {
 	 * @return string
 	 */
 	public static function default_title() {
-		return __( 'AI Assistant', 'scriptsandpixels-ai-assistant' );
+		return __( 'AI Assistant', 'scripts-pixels-ai-assistant' );
 	}
 
 	/**
@@ -227,7 +227,7 @@ class SP_AI_Assistant_Config {
 	 * @return string
 	 */
 	public static function default_subtitle() {
-		return __( 'Ask a question', 'scriptsandpixels-ai-assistant' );
+		return __( 'Ask a question', 'scripts-pixels-ai-assistant' );
 	}
 
 	/**
@@ -245,7 +245,7 @@ class SP_AI_Assistant_Config {
 	 * @return string
 	 */
 	public static function default_description() {
-		return __( 'Ask a question or tell me what you need. I can answer questions and help you put together an inquiry.', 'scriptsandpixels-ai-assistant' );
+		return __( 'Ask a question or tell me what you need. I can answer questions and help you put together an inquiry.', 'scripts-pixels-ai-assistant' );
 	}
 
 	/**
@@ -289,9 +289,9 @@ class SP_AI_Assistant_Config {
 	 */
 	public static function default_topics() {
 		return array(
-			'general' => __( 'General question', 'scriptsandpixels-ai-assistant' ),
-			'sales'   => __( 'Sales inquiry', 'scriptsandpixels-ai-assistant' ),
-			'support' => __( 'Support', 'scriptsandpixels-ai-assistant' ),
+			'general' => __( 'General question', 'scripts-pixels-ai-assistant' ),
+			'sales'   => __( 'Sales inquiry', 'scripts-pixels-ai-assistant' ),
+			'support' => __( 'Support', 'scripts-pixels-ai-assistant' ),
 		);
 	}
 
@@ -313,7 +313,7 @@ class SP_AI_Assistant_Config {
 	public static function default_off_topic_message() {
 		return sprintf(
 			/* translators: %s: name of the person or business who follows up. */
-			__( 'I can only help with questions for %s. What can I help you with?', 'scriptsandpixels-ai-assistant' ),
+			__( 'I can only help with questions for %s. What can I help you with?', 'scripts-pixels-ai-assistant' ),
 			self::contact_name()
 		);
 	}
@@ -336,7 +336,7 @@ class SP_AI_Assistant_Config {
 	public static function default_forbidden_message() {
 		return sprintf(
 			/* translators: %s: site title. */
-			__( 'This assistant can only be used on %s.', 'scriptsandpixels-ai-assistant' ),
+			__( 'This assistant can only be used on %s.', 'scripts-pixels-ai-assistant' ),
 			self::site_name()
 		);
 	}

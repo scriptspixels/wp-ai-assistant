@@ -6,7 +6,7 @@
 	"category": "widgets",
 	"icon": "format-chat",
 	"description": "A button that opens the AI assistant chat.",
-	"textdomain": "scriptsandpixels-ai-assistant",
+	"textdomain": "scripts-pixels-ai-assistant",
 	"attributes": {
 		"label": {
 			"type": "string",

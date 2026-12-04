@@ -3,7 +3,7 @@
 # Build the WordPress.org zip for Scripts + Pixels AI Assistant.
 # The zip folder is the plugin slug, whichever directory this repo lives in.
 
-PLUGIN_NAME="scriptsandpixels-ai-assistant"
+PLUGIN_NAME="scripts-pixels-ai-assistant"
 PLUGIN_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 BUILD_DIR="$PLUGIN_DIR/build-wp-org"
 PLUGIN_FILE="$PLUGIN_DIR/${PLUGIN_NAME}.php"

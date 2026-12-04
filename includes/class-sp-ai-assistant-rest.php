@@ -74,16 +74,16 @@ class SP_AI_Assistant_Rest {
 
 		$params = $request->get_json_params();
 		if ( ! is_array( $params ) || ! is_string( $params['message'] ?? null ) ) {
-			return self::error( 'sp_ai_invalid_request', __( 'Invalid request.', 'scriptsandpixels-ai-assistant' ), 400 );
+			return self::error( 'sp_ai_invalid_request', __( 'Invalid request.', 'scripts-pixels-ai-assistant' ), 400 );
 		}
 
 		$raw_message = trim( $params['message'] );
 		if ( '' === $raw_message || mb_strlen( $raw_message ) > self::HISTORY_ITEM_MAX ) {
-			return self::error( 'sp_ai_invalid_request', __( 'Messages must be 1–2,000 characters.', 'scriptsandpixels-ai-assistant' ), 400 );
+			return self::error( 'sp_ai_invalid_request', __( 'Messages must be 1–2,000 characters.', 'scripts-pixels-ai-assistant' ), 400 );
 		}
 		$message = self::clean_text( $raw_message, self::HISTORY_ITEM_MAX, true );
 		if ( '' === $message ) {
-			return self::error( 'sp_ai_invalid_request', __( 'Invalid request.', 'scriptsandpixels-ai-assistant' ), 400 );
+			return self::error( 'sp_ai_invalid_request', __( 'Invalid request.', 'scripts-pixels-ai-assistant' ), 400 );
 		}
 
 		$state    = is_array( $params['state'] ?? null ) ? $params['state'] : array();
@@ -99,7 +99,7 @@ class SP_AI_Assistant_Rest {
 		}
 
 		if ( ! SP_AI_Assistant_Limiter::allow_message() ) {
-			return self::error( 'sp_ai_rate_limited', __( 'You have sent a lot of messages. Please try again later.', 'scriptsandpixels-ai-assistant' ), 429 );
+			return self::error( 'sp_ai_rate_limited', __( 'You have sent a lot of messages. Please try again later.', 'scripts-pixels-ai-assistant' ), 429 );
 		}
 
 		$reply = SP_AI_Assistant_Chat::reply(
@@ -129,12 +129,12 @@ class SP_AI_Assistant_Rest {
 
 		$params = $request->get_json_params();
 		if ( ! is_array( $params ) ) {
-			return self::error( 'sp_ai_invalid_request', __( 'Invalid request.', 'scriptsandpixels-ai-assistant' ), 400 );
+			return self::error( 'sp_ai_invalid_request', __( 'Invalid request.', 'scripts-pixels-ai-assistant' ), 400 );
 		}
 
 		$submission_id = self::sanitize_submission_id( $params['submissionId'] ?? '' );
 		if ( '' === $submission_id ) {
-			return self::error( 'sp_ai_invalid_brief', __( 'Missing submission ID.', 'scriptsandpixels-ai-assistant' ), 422 );
+			return self::error( 'sp_ai_invalid_brief', __( 'Missing submission ID.', 'scripts-pixels-ai-assistant' ), 422 );
 		}
 
 		$existing = SP_AI_Assistant_Briefs::find_by_submission_id( $submission_id );
@@ -144,11 +144,11 @@ class SP_AI_Assistant_Rest {
 
 		$brief = self::sanitize_brief( $params['brief'] ?? array() );
 		if ( '' === $brief['contact']['email'] ) {
-			return self::error( 'sp_ai_invalid_brief', __( 'A valid email address is required.', 'scriptsandpixels-ai-assistant' ), 422 );
+			return self::error( 'sp_ai_invalid_brief', __( 'A valid email address is required.', 'scripts-pixels-ai-assistant' ), 422 );
 		}
 
 		if ( ! SP_AI_Assistant_Limiter::allow_submit() ) {
-			return self::error( 'sp_ai_rate_limited', __( 'You have sent several inquiries recently. Please try again later.', 'scriptsandpixels-ai-assistant' ), 429 );
+			return self::error( 'sp_ai_rate_limited', __( 'You have sent several inquiries recently. Please try again later.', 'scripts-pixels-ai-assistant' ), 429 );
 		}
 
 		$state    = is_array( $params['state'] ?? null ) ? $params['state'] : array();
@@ -157,7 +157,7 @@ class SP_AI_Assistant_Rest {
 
 		$post_id = SP_AI_Assistant_Briefs::create( $brief, $topic, $messages, $submission_id );
 		if ( ! $post_id ) {
-			return self::error( 'sp_ai_save_failed', __( 'Your inquiry could not be saved.', 'scriptsandpixels-ai-assistant' ), 500 );
+			return self::error( 'sp_ai_save_failed', __( 'Your inquiry could not be saved.', 'scripts-pixels-ai-assistant' ), 500 );
 		}
 
 		SP_AI_Assistant_Mailer::send_brief( $post_id );

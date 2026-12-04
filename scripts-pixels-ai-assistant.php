@@ -9,10 +9,10 @@
  * Author URI: https://scriptsandpixels.studio
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: scriptsandpixels-ai-assistant
+ * Text Domain: scripts-pixels-ai-assistant
  * Domain Path: /languages
  *
- * @package scriptsandpixels-ai-assistant
+ * @package scripts-pixels-ai-assistant
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

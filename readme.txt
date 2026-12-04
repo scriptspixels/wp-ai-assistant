@@ -25,7 +25,7 @@ A fresh install uses a built-in scripted conversation. It runs entirely on your 
 
 = What you get =
 
-* Inquiries saved privately in wp-admin, with a status you can change
+* Inquiries saved privately in wp-admin, with a status (New, Contacted, Closed, Spam) you set on each inquiry's edit screen
 * One email per confirmed inquiry, with the visitor's address as Reply-To
 * Your own follow-up name, topics, and the facts the assistant is allowed to state
 * Your own wording for the off-topic reply and for requests that come from another site
@@ -39,7 +39,7 @@ The Mock provider sends nothing to Anthropic.
 
 == Installation ==
 
-1. Upload the plugin files to `/wp-content/plugins/scriptsandpixels-ai-assistant`, or install it from the Plugins screen.
+1. Upload the plugin files to `/wp-content/plugins/scripts-pixels-ai-assistant`, or install it from the Plugins screen.
 2. Activate the plugin through the Plugins screen.
 3. Open AI Assistant → Settings. Set the follow-up name, topics, and knowledge. Leave the provider on Mock, or choose Anthropic and save an API key.
 4. Edit a page and insert the **Scripts + Pixels AI Assistant** block. It prints a button that opens the chat. Change the button label in the block. Pages that already use the `[sp_ai_assistant]` shortcode keep working.

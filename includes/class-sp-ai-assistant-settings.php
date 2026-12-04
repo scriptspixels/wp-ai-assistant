@@ -44,8 +44,8 @@ class SP_AI_Assistant_Settings {
 	public static function add_page() {
 		add_submenu_page(
 			'edit.php?post_type=' . SP_AI_Assistant_Briefs::POST_TYPE,
-			__( 'AI Assistant Settings', 'scriptsandpixels-ai-assistant' ),
-			__( 'Settings', 'scriptsandpixels-ai-assistant' ),
+			__( 'AI Assistant Settings', 'scripts-pixels-ai-assistant' ),
+			__( 'Settings', 'scripts-pixels-ai-assistant' ),
 			'manage_options',
 			self::PAGE,
 			array( __CLASS__, 'render_page' )
@@ -68,7 +68,7 @@ class SP_AI_Assistant_Settings {
 	 * @return array
 	 */
 	public static function action_links( $links ) {
-		array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( self::url() ), esc_html__( 'Settings', 'scriptsandpixels-ai-assistant' ) ) );
+		array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( self::url() ), esc_html__( 'Settings', 'scripts-pixels-ai-assistant' ) ) );
 		return $links;
 	}
 
@@ -95,23 +95,23 @@ class SP_AI_Assistant_Settings {
 			)
 		);
 
-		add_settings_section( 'provider', __( 'Model provider', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_provider_section' ), self::PAGE );
-		add_settings_field( 'provider', __( 'Provider', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_provider_field' ), self::PAGE, 'provider', array( 'label_for' => 'sp-ai-assistant-provider' ) );
-		add_settings_field( 'model', __( 'Model', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_model_field' ), self::PAGE, 'provider', array( 'label_for' => 'sp-ai-assistant-model' ) );
-		add_settings_field( 'api_key', __( 'Anthropic API key', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_api_key_field' ), self::PAGE, 'provider', array( 'label_for' => 'sp-ai-assistant-api-key' ) );
+		add_settings_section( 'provider', __( 'Model provider', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_provider_section' ), self::PAGE );
+		add_settings_field( 'provider', __( 'Provider', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_provider_field' ), self::PAGE, 'provider', array( 'label_for' => 'sp-ai-assistant-provider' ) );
+		add_settings_field( 'model', __( 'Model', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_model_field' ), self::PAGE, 'provider', array( 'label_for' => 'sp-ai-assistant-model' ) );
+		add_settings_field( 'api_key', __( 'Anthropic API key', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_api_key_field' ), self::PAGE, 'provider', array( 'label_for' => 'sp-ai-assistant-api-key' ) );
 
-		add_settings_section( 'notifications', __( 'Notifications', 'scriptsandpixels-ai-assistant' ), null, self::PAGE );
-		add_settings_field( 'notify_email', __( 'Send inquiries to', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_notify_email_field' ), self::PAGE, 'notifications', array( 'label_for' => 'sp-ai-assistant-notify-email' ) );
+		add_settings_section( 'notifications', __( 'Notifications', 'scripts-pixels-ai-assistant' ), null, self::PAGE );
+		add_settings_field( 'notify_email', __( 'Send inquiries to', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_notify_email_field' ), self::PAGE, 'notifications', array( 'label_for' => 'sp-ai-assistant-notify-email' ) );
 
-		add_settings_section( 'content', __( 'Assistant content', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_content_section' ), self::PAGE );
-		add_settings_field( 'title', __( 'Title', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_title_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-title' ) );
-		add_settings_field( 'subtitle', __( 'Sub-header', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_subtitle_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-subtitle' ) );
-		add_settings_field( 'description', __( 'Description', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_description_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-description' ) );
-		add_settings_field( 'contact_name', __( 'Follow-up name', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_contact_name_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-contact-name' ) );
-		add_settings_field( 'topics', __( 'Topics', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_topics_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-topics' ) );
-		add_settings_field( 'knowledge', __( 'Knowledge', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_knowledge_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-knowledge' ) );
-		add_settings_field( 'off_topic_message', __( 'Off-topic reply', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_off_topic_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-off-topic' ) );
-		add_settings_field( 'forbidden_message', __( 'Other-site error', 'scriptsandpixels-ai-assistant' ), array( __CLASS__, 'render_forbidden_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-forbidden' ) );
+		add_settings_section( 'content', __( 'Assistant content', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_content_section' ), self::PAGE );
+		add_settings_field( 'title', __( 'Title', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_title_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-title' ) );
+		add_settings_field( 'subtitle', __( 'Sub-header', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_subtitle_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-subtitle' ) );
+		add_settings_field( 'description', __( 'Description', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_description_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-description' ) );
+		add_settings_field( 'contact_name', __( 'Follow-up name', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_contact_name_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-contact-name' ) );
+		add_settings_field( 'topics', __( 'Topics', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_topics_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-topics' ) );
+		add_settings_field( 'knowledge', __( 'Knowledge', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_knowledge_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-knowledge' ) );
+		add_settings_field( 'off_topic_message', __( 'Off-topic reply', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_off_topic_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-off-topic' ) );
+		add_settings_field( 'forbidden_message', __( 'Other-site error', 'scripts-pixels-ai-assistant' ), array( __CLASS__, 'render_forbidden_field' ), self::PAGE, 'content', array( 'label_for' => 'sp-ai-assistant-forbidden' ) );
 	}
 
 	/**
@@ -139,7 +139,7 @@ class SP_AI_Assistant_Settings {
 			$raw   = trim( (string) $input['notify_email'] );
 			$email = sanitize_email( $raw );
 			if ( '' !== $raw && ! is_email( $email ) ) {
-				add_settings_error( SP_AI_Assistant_Config::OPTION, 'sp_ai_notify_email', __( 'That notification email is not valid, so the previous address was kept.', 'scriptsandpixels-ai-assistant' ) );
+				add_settings_error( SP_AI_Assistant_Config::OPTION, 'sp_ai_notify_email', __( 'That notification email is not valid, so the previous address was kept.', 'scripts-pixels-ai-assistant' ) );
 			} else {
 				$saved['notify_email'] = $email;
 			}
@@ -261,7 +261,7 @@ class SP_AI_Assistant_Settings {
 	 * Data-sharing notice, shown above the provider and key fields.
 	 */
 	public static function render_provider_section() {
-		echo '<p>' . esc_html__( 'Mock is the default. It answers with a scripted conversation, runs entirely on your site, and sends nothing to an outside service.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p>' . esc_html__( 'Mock is the default. It answers with a scripted conversation, runs entirely on your site, and sends nothing to an outside service.', 'scripts-pixels-ai-assistant' ) . '</p>';
 		echo '<p><strong>' . wp_kses( self::disclosure(), self::link_tags() ) . '</strong></p>';
 	}
 
@@ -299,7 +299,7 @@ class SP_AI_Assistant_Settings {
 		echo '<p class="description">' . esc_html(
 			sprintf(
 				/* translators: %s: default model ID. */
-				__( 'Used only with Anthropic. Leave blank for %s.', 'scriptsandpixels-ai-assistant' ),
+				__( 'Used only with Anthropic. Leave blank for %s.', 'scripts-pixels-ai-assistant' ),
 				SP_AI_Assistant_Config::DEFAULT_MODEL
 			)
 		) . '</p>';
@@ -312,7 +312,7 @@ class SP_AI_Assistant_Settings {
 	public static function render_api_key_field() {
 		$source = SP_AI_Assistant_Config::api_key_source();
 		if ( 'constant' === $source || 'environment' === $source ) {
-			echo '<p>' . esc_html__( 'Set in wp-config.php or the server environment (SP_AI_ASSISTANT_API_KEY). It is not shown here.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+			echo '<p>' . esc_html__( 'Set in wp-config.php or the server environment (SP_AI_ASSISTANT_API_KEY). It is not shown here.', 'scripts-pixels-ai-assistant' ) . '</p>';
 			return;
 		}
 
@@ -322,17 +322,17 @@ class SP_AI_Assistant_Settings {
 		);
 
 		if ( 'option' === $source ) {
-			echo '<p class="description">' . esc_html__( 'A key is saved. Leave this blank to keep it.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'A key is saved. Leave this blank to keep it.', 'scripts-pixels-ai-assistant' ) . '</p>';
 			printf(
 				'<p><label><input type="checkbox" name="%s[remove]" value="1" /> %s</label></p>',
 				esc_attr( SP_AI_Assistant_Config::KEY_OPTION ),
-				esc_html__( 'Remove the saved key', 'scriptsandpixels-ai-assistant' )
+				esc_html__( 'Remove the saved key', 'scripts-pixels-ai-assistant' )
 			);
 		} else {
-			echo '<p class="description">' . esc_html__( 'No key is saved. The assistant will not call Anthropic until one is.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'No key is saved. The assistant will not call Anthropic until one is.', 'scripts-pixels-ai-assistant' ) . '</p>';
 		}
 
-		echo '<p class="description">' . esc_html__( 'The key is stored on your server and is never shown again or sent to visitors\' browsers.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The key is stored on your server and is never shown again or sent to visitors\' browsers.', 'scripts-pixels-ai-assistant' ) . '</p>';
 	}
 
 	/**
@@ -348,7 +348,7 @@ class SP_AI_Assistant_Settings {
 			esc_attr( (string) get_option( 'admin_email' ) ),
 			disabled( $locked, true, false )
 		);
-		echo '<p class="description">' . esc_html__( 'Confirmed inquiries are emailed here. Leave blank to use the site admin email.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Confirmed inquiries are emailed here. Leave blank to use the site admin email.', 'scripts-pixels-ai-assistant' ) . '</p>';
 		self::locked_note( 'notify_email' );
 	}
 
@@ -356,7 +356,7 @@ class SP_AI_Assistant_Settings {
 	 * Intro for the content section.
 	 */
 	public static function render_content_section() {
-		echo '<p>' . esc_html__( 'What the assistant says about you. Blank fields use the default shown in grey.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p>' . esc_html__( 'What the assistant says about you. Blank fields use the default shown in grey.', 'scripts-pixels-ai-assistant' ) . '</p>';
 	}
 
 	/**
@@ -364,7 +364,7 @@ class SP_AI_Assistant_Settings {
 	 */
 	public static function render_title_field() {
 		self::render_text_setting( 'title', 'sp-ai-assistant-title', SP_AI_Assistant_Config::default_title(), self::NAME_MAX );
-		echo '<p class="description">' . esc_html__( 'Shown beside the chat and in the card header.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Shown beside the chat and in the card header.', 'scripts-pixels-ai-assistant' ) . '</p>';
 	}
 
 	/**
@@ -372,7 +372,7 @@ class SP_AI_Assistant_Settings {
 	 */
 	public static function render_subtitle_field() {
 		self::render_text_setting( 'subtitle', 'sp-ai-assistant-subtitle', SP_AI_Assistant_Config::default_subtitle(), self::NAME_MAX );
-		echo '<p class="description">' . esc_html__( 'The line under the title inside the card.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The line under the title inside the card.', 'scripts-pixels-ai-assistant' ) . '</p>';
 	}
 
 	/**
@@ -380,7 +380,7 @@ class SP_AI_Assistant_Settings {
 	 */
 	public static function render_description_field() {
 		self::render_text_setting( 'description', 'sp-ai-assistant-description', SP_AI_Assistant_Config::default_description(), self::MESSAGE_MAX );
-		echo '<p class="description">' . esc_html__( 'The paragraph beside the chat.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The paragraph beside the chat.', 'scripts-pixels-ai-assistant' ) . '</p>';
 	}
 
 	/**
@@ -414,7 +414,7 @@ class SP_AI_Assistant_Settings {
 			esc_attr( SP_AI_Assistant_Config::site_name() ),
 			(int) self::NAME_MAX
 		);
-		echo '<p class="description">' . esc_html__( 'Who replies to visitors, such as your business or team name. Defaults to the site title.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Who replies to visitors, such as your business or team name. Defaults to the site title.', 'scripts-pixels-ai-assistant' ) . '</p>';
 	}
 
 	/**
@@ -434,7 +434,7 @@ class SP_AI_Assistant_Settings {
 		echo '<p class="description">' . esc_html(
 			sprintf(
 				/* translators: %d: maximum number of topics. */
-				__( 'One per line as key | Label, up to %d. Visitors pick one to start. Each inquiry stores the key, so you can rename a label later but should not change a key. Clear the box to restore the defaults.', 'scriptsandpixels-ai-assistant' ),
+				__( 'One per line as key | Label, up to %d. Visitors pick one to start. Each inquiry stores the key, so you can rename a label later but should not change a key. Clear the box to restore the defaults.', 'scripts-pixels-ai-assistant' ),
 				self::TOPICS_MAX
 			)
 		) . '</p>';
@@ -449,7 +449,7 @@ class SP_AI_Assistant_Settings {
 			esc_attr( SP_AI_Assistant_Config::OPTION ),
 			esc_textarea( (string) SP_AI_Assistant_Config::settings()['knowledge'] )
 		);
-		echo '<p class="description">' . esc_html__( 'Facts the assistant may share: what you do, your services or products, published prices, and how quickly you reply. It will not state anything that is not written here. Plain text or Markdown. With Anthropic, this text is sent with every request.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Facts the assistant may share: what you do, your services or products, published prices, and how quickly you reply. It will not state anything that is not written here. Plain text or Markdown. With Anthropic, this text is sent with every request.', 'scripts-pixels-ai-assistant' ) . '</p>';
 	}
 
 	/**
@@ -457,7 +457,7 @@ class SP_AI_Assistant_Settings {
 	 */
 	public static function render_off_topic_field() {
 		self::render_message_field( 'off_topic_message', 'sp-ai-assistant-off-topic', SP_AI_Assistant_Config::default_off_topic_message() );
-		echo '<p class="description">' . esc_html__( 'Shown instead of the model\'s answer when a visitor asks about something unrelated.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Shown instead of the model\'s answer when a visitor asks about something unrelated.', 'scripts-pixels-ai-assistant' ) . '</p>';
 	}
 
 	/**
@@ -465,7 +465,7 @@ class SP_AI_Assistant_Settings {
 	 */
 	public static function render_forbidden_field() {
 		self::render_message_field( 'forbidden_message', 'sp-ai-assistant-forbidden', SP_AI_Assistant_Config::default_forbidden_message() );
-		echo '<p class="description">' . esc_html__( 'Returned when another website tries to use this assistant.', 'scriptsandpixels-ai-assistant' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Returned when another website tries to use this assistant.', 'scripts-pixels-ai-assistant' ) . '</p>';
 	}
 
 	/**
@@ -495,7 +495,7 @@ class SP_AI_Assistant_Settings {
 	public static function disclosure() {
 		return sprintf(
 			/* translators: 1: Anthropic privacy policy URL, 2: Anthropic commercial terms URL. */
-			__( 'When the provider is Anthropic, each visitor message, the recent conversation, and the inquiry details collected so far are sent to Anthropic (api.anthropic.com) to generate replies. See Anthropic\'s <a href="%1$s" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="%2$s" target="_blank" rel="noopener noreferrer">Commercial Terms</a>, and update your site\'s privacy policy before turning it on.', 'scriptsandpixels-ai-assistant' ),
+			__( 'When the provider is Anthropic, each visitor message, the recent conversation, and the inquiry details collected so far are sent to Anthropic (api.anthropic.com) to generate replies. See Anthropic\'s <a href="%1$s" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="%2$s" target="_blank" rel="noopener noreferrer">Commercial Terms</a>, and update your site\'s privacy policy before turning it on.', 'scripts-pixels-ai-assistant' ),
 			esc_url( self::ANTHROPIC_PRIVACY_URL ),
 			esc_url( self::ANTHROPIC_TERMS_URL )
 		);
@@ -528,7 +528,7 @@ class SP_AI_Assistant_Settings {
 		echo '<p class="description">' . esc_html(
 			sprintf(
 				/* translators: %s: PHP constant name. */
-				__( 'Set by %s in wp-config.php.', 'scriptsandpixels-ai-assistant' ),
+				__( 'Set by %s in wp-config.php.', 'scripts-pixels-ai-assistant' ),
 				SP_AI_Assistant_Config::CONSTANTS[ $setting ]
 			)
 		) . '</p>';

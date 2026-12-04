@@ -58,6 +58,8 @@ class SP_AI_Assistant_Briefs {
 		add_action( 'init', array( __CLASS__, 'register_meta' ) );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'render_column' ), 10, 2 );
+		add_action( 'add_meta_boxes_' . self::POST_TYPE, array( __CLASS__, 'add_status_box' ) );
+		add_action( 'save_post_' . self::POST_TYPE, array( __CLASS__, 'save_status' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'config_notice' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'email_failed_notice' ) );
 	}
@@ -193,9 +195,9 @@ class SP_AI_Assistant_Briefs {
 	 * @return string
 	 */
 	private static function content( $summary, array $messages ) {
-		$lines = array( __( 'Summary', 'scriptsandpixels-ai-assistant' ), '', '' !== $summary ? $summary : '—', '', __( 'Transcript', 'scriptsandpixels-ai-assistant' ), '' );
+		$lines = array( __( 'Summary', 'scripts-pixels-ai-assistant' ), '', '' !== $summary ? $summary : '—', '', __( 'Transcript', 'scripts-pixels-ai-assistant' ), '' );
 		foreach ( $messages as $message ) {
-			$speaker = 'user' === $message['role'] ? __( 'Visitor', 'scriptsandpixels-ai-assistant' ) : __( 'Assistant', 'scriptsandpixels-ai-assistant' );
+			$speaker = 'user' === $message['role'] ? __( 'Visitor', 'scripts-pixels-ai-assistant' ) : __( 'Assistant', 'scripts-pixels-ai-assistant' );
 			$lines[] = $speaker . ': ' . $message['text'];
 			$lines[] = '';
 		}
@@ -203,16 +205,73 @@ class SP_AI_Assistant_Briefs {
 	}
 
 	/**
-	 * Status labels, keyed by the stored _sp_status value.
+	 * Status box in the edit screen's sidebar.
+	 */
+	public static function add_status_box() {
+		add_meta_box(
+			'spaia-status',
+			__( 'Status', 'scripts-pixels-ai-assistant' ),
+			array( __CLASS__, 'render_status_box' ),
+			self::POST_TYPE,
+			'side',
+			'high'
+		);
+	}
+
+	/**
+	 * Status select.
+	 *
+	 * @param WP_Post $post Inquiry.
+	 */
+	public static function render_status_box( $post ) {
+		$current = (string) get_post_meta( $post->ID, '_spaia_status', true );
+		$current = array_key_exists( $current, self::statuses() ) ? $current : 'new';
+
+		wp_nonce_field( 'spaia_save_status_' . $post->ID, 'spaia_status_nonce' );
+		printf(
+			'<label class="screen-reader-text" for="spaia-status-select">%s</label><select id="spaia-status-select" name="spaia_status" class="widefat">',
+			esc_html__( 'Status', 'scripts-pixels-ai-assistant' )
+		);
+		foreach ( self::statuses() as $value => $label ) {
+			printf( '<option value="%s"%s>%s</option>', esc_attr( $value ), selected( $current, $value, false ), esc_html( $label ) );
+		}
+		echo '</select>';
+	}
+
+	/**
+	 * Save the status from the edit screen. Inquiries saved by the submit route have no nonce
+	 * and are left alone.
+	 *
+	 * @param int $post_id Inquiry ID.
+	 */
+	public static function save_status( $post_id ) {
+		if ( ! isset( $_POST['spaia_status_nonce'], $_POST['spaia_status'] ) ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['spaia_status_nonce'] ) ), 'spaia_save_status_' . $post_id ) ) {
+			return;
+		}
+		if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		$status = sanitize_key( wp_unslash( $_POST['spaia_status'] ) );
+		if ( array_key_exists( $status, self::statuses() ) ) {
+			update_post_meta( $post_id, '_spaia_status', $status );
+		}
+	}
+
+	/**
+	 * Status labels, keyed by the stored _spaia_status value.
 	 *
 	 * @return array
 	 */
 	public static function statuses() {
 		return array(
-			'new'       => __( 'New', 'scriptsandpixels-ai-assistant' ),
-			'contacted' => __( 'Contacted', 'scriptsandpixels-ai-assistant' ),
-			'closed'    => __( 'Closed', 'scriptsandpixels-ai-assistant' ),
-			'spam'      => __( 'Spam', 'scriptsandpixels-ai-assistant' ),
+			'new'       => __( 'New', 'scripts-pixels-ai-assistant' ),
+			'contacted' => __( 'Contacted', 'scripts-pixels-ai-assistant' ),
+			'closed'    => __( 'Closed', 'scripts-pixels-ai-assistant' ),
+			'spam'      => __( 'Spam', 'scripts-pixels-ai-assistant' ),
 		);
 	}
 
@@ -234,17 +293,17 @@ class SP_AI_Assistant_Briefs {
 			self::POST_TYPE,
 			array(
 				'labels'              => array(
-					'name'               => __( 'Inquiries', 'scriptsandpixels-ai-assistant' ),
-					'singular_name'      => __( 'Inquiry', 'scriptsandpixels-ai-assistant' ),
-					'menu_name'          => __( 'AI Assistant', 'scriptsandpixels-ai-assistant' ),
-					'all_items'          => __( 'Inquiries', 'scriptsandpixels-ai-assistant' ),
-					'edit_item'          => __( 'Edit Inquiry', 'scriptsandpixels-ai-assistant' ),
-					'view_item'          => __( 'View Inquiry', 'scriptsandpixels-ai-assistant' ),
-					'search_items'       => __( 'Search Inquiries', 'scriptsandpixels-ai-assistant' ),
-					'not_found'          => __( 'No inquiries yet.', 'scriptsandpixels-ai-assistant' ),
-					'not_found_in_trash' => __( 'No inquiries in Trash.', 'scriptsandpixels-ai-assistant' ),
+					'name'               => __( 'Inquiries', 'scripts-pixels-ai-assistant' ),
+					'singular_name'      => __( 'Inquiry', 'scripts-pixels-ai-assistant' ),
+					'menu_name'          => __( 'AI Assistant', 'scripts-pixels-ai-assistant' ),
+					'all_items'          => __( 'Inquiries', 'scripts-pixels-ai-assistant' ),
+					'edit_item'          => __( 'Edit Inquiry', 'scripts-pixels-ai-assistant' ),
+					'view_item'          => __( 'View Inquiry', 'scripts-pixels-ai-assistant' ),
+					'search_items'       => __( 'Search Inquiries', 'scripts-pixels-ai-assistant' ),
+					'not_found'          => __( 'No inquiries yet.', 'scripts-pixels-ai-assistant' ),
+					'not_found_in_trash' => __( 'No inquiries in Trash.', 'scripts-pixels-ai-assistant' ),
 				),
-				'description'         => __( 'Inquiries submitted through the AI Assistant.', 'scriptsandpixels-ai-assistant' ),
+				'description'         => __( 'Inquiries submitted through the AI Assistant.', 'scripts-pixels-ai-assistant' ),
 				'public'              => false,
 				'publicly_queryable'  => false,
 				'exclude_from_search' => true,
@@ -309,14 +368,14 @@ class SP_AI_Assistant_Briefs {
 	public static function columns( $columns ) {
 		return array(
 			'cb'            => $columns['cb'] ?? '<input type="checkbox" />',
-			'sp_ref'        => __( 'Ref', 'scriptsandpixels-ai-assistant' ),
-			'title'         => __( 'Subject', 'scriptsandpixels-ai-assistant' ),
-			'sp_first_name' => __( 'First name', 'scriptsandpixels-ai-assistant' ),
-			'sp_last_name'  => __( 'Last name', 'scriptsandpixels-ai-assistant' ),
-			'sp_email'      => __( 'Email', 'scriptsandpixels-ai-assistant' ),
-			'sp_topic'      => __( 'Topic', 'scriptsandpixels-ai-assistant' ),
-			'sp_status'     => __( 'Status', 'scriptsandpixels-ai-assistant' ),
-			'date'          => __( 'Received', 'scriptsandpixels-ai-assistant' ),
+			'sp_ref'        => __( 'Ref', 'scripts-pixels-ai-assistant' ),
+			'title'         => __( 'Subject', 'scripts-pixels-ai-assistant' ),
+			'sp_first_name' => __( 'First name', 'scripts-pixels-ai-assistant' ),
+			'sp_last_name'  => __( 'Last name', 'scripts-pixels-ai-assistant' ),
+			'sp_email'      => __( 'Email', 'scripts-pixels-ai-assistant' ),
+			'sp_topic'      => __( 'Topic', 'scripts-pixels-ai-assistant' ),
+			'sp_status'     => __( 'Status', 'scripts-pixels-ai-assistant' ),
+			'date'          => __( 'Received', 'scripts-pixels-ai-assistant' ),
 		);
 	}
 
@@ -394,9 +453,9 @@ class SP_AI_Assistant_Briefs {
 		}
 		printf(
 			'<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-			esc_html__( 'AI Assistant: the selected provider is not configured (no API key is saved), so the assistant reports itself unavailable.', 'scriptsandpixels-ai-assistant' ),
+			esc_html__( 'AI Assistant: the selected provider is not configured (no API key is saved), so the assistant reports itself unavailable.', 'scripts-pixels-ai-assistant' ),
 			esc_url( SP_AI_Assistant_Settings::url() ),
-			esc_html__( 'Add a key in Settings.', 'scriptsandpixels-ai-assistant' )
+			esc_html__( 'Add a key in Settings.', 'scripts-pixels-ai-assistant' )
 		);
 	}
 
@@ -431,7 +490,7 @@ class SP_AI_Assistant_Briefs {
 		);
 		printf(
 			'<div class="notice notice-error"><p>%s %s</p></div>',
-			esc_html__( 'AI Assistant: the notification email failed for these inquiries. Check your site\'s email delivery, then follow up manually:', 'scriptsandpixels-ai-assistant' ),
+			esc_html__( 'AI Assistant: the notification email failed for these inquiries. Check your site\'s email delivery, then follow up manually:', 'scripts-pixels-ai-assistant' ),
 			wp_kses( implode( ', ', $links ), array( 'a' => array( 'href' => array() ) ) )
 		);
 	}
