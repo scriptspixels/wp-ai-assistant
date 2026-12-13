@@ -60,6 +60,12 @@ Visitor IP addresses are not stored. Rate limits use a hash of the address.
 
 Requests that name a different site are rejected. Requests with no origin, such as a tool on the same server, are allowed. The chat page can be cached, so the routes do not use a nonce.
 
+== Screenshots ==
+
+1. Chat assistant open on the front end
+2. AI Assistant settings screen in wp-admin
+3. Inquiries list in wp-admin
+
 == Changelog ==
 
 = 0.1.0 =

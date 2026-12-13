@@ -49,7 +49,7 @@ cd ..
 svn ci -m "Update plugin assets" --username YOUR_WP_USERNAME
 ```
 
-Screenshots later: add `screenshot-1.png` and so on to `wp-assets/`, copy them to SVN `assets/`, and add an `== Screenshots ==` section to `readme.txt` in a numbered release.
+Screenshots: include `screenshot-1.png` (and so on) in `wp-assets/`, copy them to SVN `assets/`, and keep matching lines under `== Screenshots ==` in `readme.txt`.
 
 ## Notes
 
